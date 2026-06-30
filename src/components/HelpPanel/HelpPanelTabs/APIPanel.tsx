@@ -32,6 +32,7 @@ import {
 } from '../../../utils/fetchBundleInfoAPI';
 import { getBundleDisplayName } from '../../../utils/bundleUtils';
 import { hasBundleScope, matchesBundle } from './bundleScope';
+import useNavigateKeepPanel from '../../../hooks/useNavigateKeepPanel';
 
 interface APIDoc {
   name: string;
@@ -245,10 +246,17 @@ const mapBundleInfoWithTitles = async (): Promise<APIDoc[]> => {
 
 const APIResourceItem: React.FC<{ resource: APIDoc }> = ({ resource }) => {
   const chrome = useChrome();
+  const navigateKeepPanel = useNavigateKeepPanel();
 
-  const getConsoleDocsUrl = () => {
+  const handleClick = () => {
     const environment = chrome.getEnvironment();
-    return convertToConsoleDocsUrl(resource.url, environment);
+    const fullUrl = convertToConsoleDocsUrl(resource.url, environment);
+    try {
+      const url = new URL(fullUrl);
+      navigateKeepPanel(url.pathname);
+    } catch {
+      navigateKeepPanel(fullUrl);
+    }
   };
 
   return (
@@ -266,8 +274,7 @@ const APIResourceItem: React.FC<{ resource: APIDoc }> = ({ resource }) => {
           <FlexItem>
             <Button
               variant="link"
-              component="a"
-              href={getConsoleDocsUrl()}
+              onClick={handleClick}
               isInline
               className="pf-v6-u-text-align-left pf-v6-u-p-0"
             >
@@ -296,6 +303,7 @@ const APIPanelContent: React.FC<{
 }> = ({ setNewActionTitle }) => {
   const intl = useIntl();
   const chrome = useChrome();
+  const navigateKeepPanel = useNavigateKeepPanel();
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(10);
   const [apiDocs, setApiDocs] = useState<APIDoc[]>([]);
@@ -427,8 +435,7 @@ const APIPanelContent: React.FC<{
           {intl.formatMessage(messages.apiPanelDescription)}{' '}
           <Button
             variant="link"
-            component="a"
-            href="/docs/api"
+            onClick={() => navigateKeepPanel('/docs/api')}
             data-ouia-component-id="help-panel-api-docs-link"
             isInline
           >

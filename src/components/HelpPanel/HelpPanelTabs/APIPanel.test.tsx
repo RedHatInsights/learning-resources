@@ -52,6 +52,7 @@ jest.mock('@redhat-cloud-services/frontend-components/useChrome', () => ({
       { id: 'subscriptions', title: 'Subscription Services' },
     ],
     chromeHistory: { push: jest.fn(), replace: jest.fn() },
+    drawerActions: { setDrawerPanelContent: jest.fn() },
     getEnvironment: () => 'prod',
   }),
 }));
