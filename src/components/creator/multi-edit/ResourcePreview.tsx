@@ -1,3 +1,5 @@
+import { literalMessages } from '../../../Messages';
+import { FormattedMessage, useIntl } from 'react-intl';
 import React, { useMemo } from 'react';
 import {
   Alert,
@@ -46,6 +48,7 @@ const ResourcePreview: React.FC<ResourcePreviewProps> = ({
   stageKey,
   onStageKeyChange,
 }) => {
+  const i18nIntl = useIntl();
   const preview = useMemo(
     () => previewForResource(resource),
     [resource.buffer]
@@ -77,20 +80,33 @@ const ResourcePreview: React.FC<ResourcePreviewProps> = ({
   );
 
   return (
-    <section className="lr-c-multi-edit__preview" aria-label="Preview">
+    <section
+      className="lr-c-multi-edit__preview"
+      aria-label={i18nIntl.formatMessage(literalMessages.previewf1fbb)}
+    >
       <div className="lr-c-multi-edit__pane-header">
         <Title headingLevel="h3" size="md">
-          Preview
+          <FormattedMessage {...literalMessages.previewf1fbb} />
         </Title>
         {hasPanel && (
           <FormSelect
             className="lr-c-multi-edit__stage-select"
             value={effectiveKey}
             onChange={(_e, value) => onStageKeyChange(value)}
-            aria-label="Preview view"
+            aria-label={i18nIntl.formatMessage(
+              literalMessages.previewView54faf
+            )}
           >
-            <FormSelectOption value="card" label="Catalog card" />
-            <FormSelectOption value="overview" label="Quick start overview" />
+            <FormSelectOption
+              value="card"
+              label={i18nIntl.formatMessage(literalMessages.catalogCarda6c60)}
+            />
+            <FormSelectOption
+              value="overview"
+              label={i18nIntl.formatMessage(
+                literalMessages.quickStartOverviewf6081
+              )}
+            />
             {tasks.map((task, i) => (
               <FormSelectOption
                 key={i}
@@ -103,14 +119,23 @@ const ResourcePreview: React.FC<ResourcePreviewProps> = ({
               />
             ))}
             {tasks.length > 0 && (
-              <FormSelectOption value="summary" label="Summary" />
+              <FormSelectOption
+                value="summary"
+                label={i18nIntl.formatMessage(literalMessages.summary12b71)}
+              />
             )}
           </FormSelect>
         )}
       </div>
       <div className="lr-c-multi-edit__preview-body">
         {preview.error !== undefined ? (
-          <Alert variant="warning" isInline title="Preview unavailable">
+          <Alert
+            variant="warning"
+            isInline
+            title={i18nIntl.formatMessage(
+              literalMessages.previewUnavailable36d31
+            )}
+          >
             {preview.error}
           </Alert>
         ) : (
@@ -161,9 +186,16 @@ class PreviewBoundary extends React.Component<
 
   render() {
     return this.state.failed ? (
-      <Alert variant="warning" isInline title="Preview unavailable">
-        This document cannot be rendered yet. Check that its structure matches a
-        learning resource (for example, that each task is a mapping).
+      <Alert
+        variant="warning"
+        isInline
+        title={
+          <FormattedMessage {...literalMessages.previewUnavailable36d31} />
+        }
+      >
+        <FormattedMessage
+          {...literalMessages.thisDocumentCannotBeRenderedYetCheckThat16db7}
+        />
       </Alert>
     ) : (
       this.props.children

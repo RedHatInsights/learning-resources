@@ -1,5 +1,6 @@
+import { renderWithIntl as render } from '../../../config/renderWithIntl';
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import ResourceIssues from './ResourceIssues';
 import { ResourceIssue } from './validateResource';
 

@@ -1,3 +1,5 @@
+import { literalMessages } from '../../../Messages';
+import { FormattedMessage, useIntl } from 'react-intl';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
@@ -184,6 +186,7 @@ const ResourcePickerModal: React.FC<ResourcePickerModalProps> = ({
   onRestore,
   onUndoRestore,
 }) => {
+  const i18nIntl = useIntl();
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
@@ -362,15 +365,21 @@ const ResourcePickerModal: React.FC<ResourcePickerModalProps> = ({
       onClose={busy ? undefined : onClose}
       width="900px"
       id={PICKER_ID}
-      aria-label="Choose resources"
+      aria-label={i18nIntl.formatMessage(literalMessages.chooseResourcese7e25)}
       // Modals render outside the app root, where its scoped styles stop.
       className="learning-resources lr-c-multi-edit-picker"
     >
       <ModalHeader
-        title="Choose resources"
+        title={i18nIntl.formatMessage(literalMessages.chooseResourcese7e25)}
         description={
           <>
-            Source: {source} · <code>{QUICKSTARTS_DIR}/</code>
+            <FormattedMessage
+              {...literalMessages.source6d031}
+              values={{
+                value1: source,
+                element2: <code>{QUICKSTARTS_DIR}/</code>,
+              }}
+            />
           </>
         }
       />
@@ -378,25 +387,39 @@ const ResourcePickerModal: React.FC<ResourcePickerModalProps> = ({
         <div className="lr-c-multi-edit-picker__toolbar">
           <SearchInput
             className="lr-c-multi-edit-picker__search"
-            placeholder="Search title or resource ID"
+            placeholder={i18nIntl.formatMessage(
+              literalMessages.searchTitleOrResourceId3b716
+            )}
             value={search}
             onChange={(_e, value) => setSearch(value)}
             onClear={() => setSearch('')}
-            aria-label="Search resources"
+            aria-label={i18nIntl.formatMessage(
+              literalMessages.searchResourcesd92b9
+            )}
           />
           <span className="lr-c-multi-edit-picker__count" aria-live="polite">
-            {selected.size} selected
-            {search &&
-              ` · ${filtered.length} matching, select all applies to these`}
+            <FormattedMessage
+              {...literalMessages.selected5cccf}
+              values={{
+                value1: selected.size,
+                value2:
+                  search &&
+                  ` · ${filtered.length} matching, select all applies to these`,
+              }}
+            />
           </span>
         </div>
         {catalogError && (
           <Alert
             variant="danger"
             isInline
-            title="Failed to load resources from the repository."
+            title={i18nIntl.formatMessage(
+              literalMessages.failedToLoadResourcesFromTheRepositorya5b3d
+            )}
             actionLinks={
-              <AlertActionLink onClick={onReloadCatalog}>Retry</AlertActionLink>
+              <AlertActionLink onClick={onReloadCatalog}>
+                <FormattedMessage {...literalMessages.retry9f5cd} />
+              </AlertActionLink>
             }
             className="pf-v6-u-mb-sm"
           />
@@ -414,7 +437,9 @@ const ResourcePickerModal: React.FC<ResourcePickerModalProps> = ({
         ) : (
           <div className="lr-c-multi-edit-picker__list">
             <Table
-              aria-label="Repository resources"
+              aria-label={i18nIntl.formatMessage(
+                literalMessages.repositoryResources7771d
+              )}
               variant="compact"
               isStickyHeader
             >
@@ -428,13 +453,27 @@ const ResourcePickerModal: React.FC<ResourcePickerModalProps> = ({
                     }}
                     aria-label={
                       search
-                        ? 'Select all matching resources'
-                        : 'Select all resources'
+                        ? i18nIntl.formatMessage(
+                            literalMessages.selectAllMatchingResources6c924
+                          )
+                        : i18nIntl.formatMessage(
+                            literalMessages.selectAllResources1d036
+                          )
                     }
                   />
-                  <Th>Resource</Th>
-                  <Th screenReaderText="Status" />
-                  <Th screenReaderText="Actions" />
+                  <Th>
+                    <FormattedMessage {...literalMessages.resource02149} />
+                  </Th>
+                  <Th
+                    screenReaderText={i18nIntl.formatMessage(
+                      literalMessages.statusbae7d
+                    )}
+                  />
+                  <Th
+                    screenReaderText={i18nIntl.formatMessage(
+                      literalMessages.actionsc3cd6
+                    )}
+                  />
                 </Tr>
               </Thead>
               <Tbody>
@@ -452,7 +491,11 @@ const ResourcePickerModal: React.FC<ResourcePickerModalProps> = ({
                           isDisabled: !isSelectable(row),
                         }}
                       />
-                      <Td dataLabel="Resource">
+                      <Td
+                        dataLabel={i18nIntl.formatMessage(
+                          literalMessages.resource02149
+                        )}
+                      >
                         <span className="lr-c-multi-edit-picker__title">
                           {row.title}
                         </span>
@@ -464,7 +507,9 @@ const ResourcePickerModal: React.FC<ResourcePickerModalProps> = ({
                         </span>
                       </Td>
                       <Td
-                        dataLabel="Status"
+                        dataLabel={i18nIntl.formatMessage(
+                          literalMessages.statusbae7d
+                        )}
                         className="lr-c-multi-edit-picker__status"
                       >
                         {deleting === row.name && (
@@ -478,7 +523,13 @@ const ResourcePickerModal: React.FC<ResourcePickerModalProps> = ({
                             isCompact
                             color={row.isUnsaved ? 'orange' : 'grey'}
                           >
-                            {row.isUnsaved ? 'Unsaved' : 'Open'}
+                            {row.isUnsaved
+                              ? i18nIntl.formatMessage(
+                                  literalMessages.unsaved2ab06
+                                )
+                              : i18nIntl.formatMessage(
+                                  literalMessages.opencf9b7
+                                )}
                           </Label>
                         )}
                         {label && (
@@ -524,7 +575,9 @@ const ResourcePickerModal: React.FC<ResourcePickerModalProps> = ({
                     <Td colSpan={4}>
                       {search
                         ? `No resources match "${search}".`
-                        : 'No resources found.'}
+                        : i18nIntl.formatMessage(
+                            literalMessages.noResourcesFound66bdc
+                          )}
                     </Td>
                   </Tr>
                 )}
@@ -541,10 +594,10 @@ const ResourcePickerModal: React.FC<ResourcePickerModalProps> = ({
           isDisabled={!hasChanges || busy}
           isLoading={adding}
         >
-          Update workspace
+          <FormattedMessage {...literalMessages.updateWorkspace599c5} />
         </Button>
         <Button variant="link" onClick={onClose} isDisabled={adding}>
-          Cancel
+          <FormattedMessage {...literalMessages.cancel77dfd} />
         </Button>
       </ModalFooter>
     </Modal>

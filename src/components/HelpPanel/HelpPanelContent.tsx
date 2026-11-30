@@ -1,3 +1,4 @@
+import { literalMessages } from '../../Messages';
 import React, { useEffect, useRef } from 'react';
 import {
   Button,
@@ -8,7 +9,7 @@ import {
   Title,
 } from '@patternfly/react-core';
 import { ExternalLinkAltIcon } from '@patternfly/react-icons';
-import { useIntl } from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
 import HelpPanelCustomTabs, {
   HelpPanelCustomTabsRef,
 } from './HelpPanelCustomTabs';
@@ -38,7 +39,7 @@ const HelpPanelContent = ({
     <>
       <DrawerHead className="lr-c-help-panel-background-override">
         <Title headingLevel="h2" data-ouia-component-id="help-panel-title">
-          Help
+          <FormattedMessage {...literalMessages.helpc47ae} />
         </Title>
         <DrawerActions>
           <Button

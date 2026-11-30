@@ -1,3 +1,5 @@
+import { literalMessages } from '../../../Messages';
+import { FormattedMessage, useIntl } from 'react-intl';
 import React, {
   Dispatch,
   useCallback,
@@ -102,6 +104,7 @@ const MultiEditWorkspace = ({
   state,
   dispatch,
 }: MultiEditWorkspaceProps) => {
+  const i18nIntl = useIntl();
   const { save, saving, error, clearError, saved, clearSaved } = useBatchSave(
     state,
     dispatch
@@ -262,10 +265,15 @@ const MultiEditWorkspace = ({
 
   const prStatus = state.pr ? (
     <a href={state.pr.url} target="_blank" rel="noopener noreferrer">
-      PR #{state.pr.number}
+      <FormattedMessage
+        {...literalMessages.pr7b2d8}
+        values={{ value1: state.pr.number }}
+      />
     </a>
   ) : (
-    <span>Not saved to a pull request yet</span>
+    <span>
+      <FormattedMessage {...literalMessages.notSavedToAPullRequestYetce929} />
+    </span>
   );
 
   return (
@@ -274,9 +282,11 @@ const MultiEditWorkspace = ({
         <div className="lr-c-multi-edit__summary">
           <Title headingLevel="h2" size="lg">
             {state.resources.length === 0
-              ? 'Batch editor'
+              ? i18nIntl.formatMessage(literalMessages.batchEditore3cfb)
               : `${state.resources.length} ${
-                  state.resources.length === 1 ? 'resource' : 'resources'
+                  state.resources.length === 1
+                    ? i18nIntl.formatMessage(literalMessages.resource7a104)
+                    : i18nIntl.formatMessage(literalMessages.resources01894)
                 }`}
           </Title>
           <span className="lr-c-multi-edit__status">
@@ -285,7 +295,7 @@ const MultiEditWorkspace = ({
             {pending === 0
               ? savedAt && state.pr
                 ? `All changes saved at ${savedAt.toLocaleTimeString()}`
-                : 'No unsaved changes'
+                : i18nIntl.formatMessage(literalMessages.noUnsavedChanges50532)
               : pendingParts.join(' · ')}
           </span>
         </div>
@@ -295,26 +305,32 @@ const MultiEditWorkspace = ({
             icon={<ListIcon />}
             onClick={() => setPickerOpen(true)}
           >
-            Choose resources
+            <FormattedMessage {...literalMessages.chooseResourcese7e25} />
           </Button>
           <Button
             variant="secondary"
             icon={<PlusCircleIcon />}
             onClick={() => setNewOpen(true)}
           >
-            New resource
+            <FormattedMessage {...literalMessages.newResource2ef27} />
           </Button>
           <Button variant="link" onClick={() => setOpenPROpen(true)}>
-            Continue open PR
+            <FormattedMessage {...literalMessages.continueOpenPra49cf} />
           </Button>
-          <Tooltip content="Review and save (Ctrl/⌘ + S in the editor)">
+          <Tooltip
+            content={i18nIntl.formatMessage(
+              literalMessages.reviewAndSaveCtrlSInTheEditor29757
+            )}
+          >
             <Button
               variant="primary"
               onClick={openReview}
               isAriaDisabled={pending === 0 || saving}
               isLoading={saving}
             >
-              {state.pr ? `Save to PR #${state.pr.number}` : 'Create PR'}
+              {state.pr
+                ? `Save to PR #${state.pr.number}`
+                : i18nIntl.formatMessage(literalMessages.createPrab28e)}
               {pending > 0 && (
                 <Badge isRead className="pf-v6-u-ml-sm">
                   {pending}
@@ -332,14 +348,17 @@ const MultiEditWorkspace = ({
           isPlain
           title={
             state.missing.length === 1
-              ? 'This PR changes a folder that cannot be loaded'
+              ? i18nIntl.formatMessage(
+                  literalMessages.thisPrChangesAFolderThatCannotBe889dd
+                )
               : `This PR changes ${state.missing.length} folders that cannot be loaded`
           }
           className="pf-v6-u-mb-sm"
         >
-          {state.missing.join(', ')}. They are gone from the PR&apos;s branch
-          but are not resources this PR deletes, so they cannot be edited or
-          restored here.
+          <FormattedMessage
+            {...literalMessages.theyAreGoneFromThePrSBrancha3cff}
+            values={{ value1: state.missing.join(', ') }}
+          />
         </Alert>
       )}
 
@@ -362,7 +381,9 @@ const MultiEditWorkspace = ({
               icon={<ExternalLinkAltIcon />}
               iconPosition="end"
             >
-              View pull request on GitHub
+              <FormattedMessage
+                {...literalMessages.viewPullRequestOnGithubbd81e}
+              />
             </AlertActionLink>
           }
           className="pf-v6-u-mb-sm"
@@ -375,12 +396,14 @@ const MultiEditWorkspace = ({
           isInline
           title={
             error.isConflict
-              ? 'The pull request changed since it was loaded'
-              : 'Save failed'
+              ? i18nIntl.formatMessage(
+                  literalMessages.thePullRequestChangedSinceItWasLoaded8c883
+                )
+              : i18nIntl.formatMessage(literalMessages.saveFailed0a444)
           }
           actionLinks={
             <AlertActionLink onClick={openReview}>
-              Review changes
+              <FormattedMessage {...literalMessages.reviewChangesd174d} />
             </AlertActionLink>
           }
           className="pf-v6-u-mb-sm lr-c-multi-edit__pre-wrap"
@@ -391,28 +414,30 @@ const MultiEditWorkspace = ({
 
       {isEmpty ? (
         <EmptyState
-          titleText="Edit several learning resources in one pull request"
+          titleText={i18nIntl.formatMessage(
+            literalMessages.editSeveralLearningResourcesInOnePullRequest27ac5
+          )}
           headingLevel="h3"
           icon={CubesIcon}
           className="lr-c-multi-edit__empty"
         >
           <EmptyStateBody>
-            Pick existing resources from the repository, create new ones, or
-            both. Every change is saved together to a single PR that you can
-            keep adding to.
+            <FormattedMessage
+              {...literalMessages.pickExistingResourcesFromTheRepositoryCreateNew78be8}
+            />
           </EmptyStateBody>
           <EmptyStateFooter>
             <EmptyStateActions>
               <Button variant="primary" onClick={() => setPickerOpen(true)}>
-                Choose resources
+                <FormattedMessage {...literalMessages.chooseResourcese7e25} />
               </Button>
               <Button variant="secondary" onClick={() => setNewOpen(true)}>
-                New resource
+                <FormattedMessage {...literalMessages.newResource2ef27} />
               </Button>
             </EmptyStateActions>
             <EmptyStateActions>
               <Button variant="link" onClick={() => setOpenPROpen(true)}>
-                Continue an open PR
+                <FormattedMessage {...literalMessages.continueAnOpenPr3cdab} />
               </Button>
             </EmptyStateActions>
           </EmptyStateFooter>
@@ -436,14 +461,20 @@ const MultiEditWorkspace = ({
 
           {!active && (
             <EmptyState
-              titleText="No resources open"
+              titleText={i18nIntl.formatMessage(
+                literalMessages.noResourcesOpen0f022
+              )}
               headingLevel="h3"
               className="lr-c-multi-edit__empty"
             >
               <EmptyStateBody>
                 {hasPendingWork
-                  ? 'Save to apply the pending changes, or choose resources to keep editing.'
-                  : 'This PR deletes the resources listed. Restore one, or choose resources to edit.'}
+                  ? i18nIntl.formatMessage(
+                      literalMessages.saveToApplyThePendingChangesOrChoose27b86
+                    )
+                  : i18nIntl.formatMessage(
+                      literalMessages.thisPrDeletesTheResourcesListedRestoreOnefc93a
+                    )}
               </EmptyStateBody>
             </EmptyState>
           )}
@@ -466,12 +497,12 @@ const MultiEditWorkspace = ({
                     )}
                     {active.isNew ? (
                       <Label color="blue" isCompact>
-                        New
+                        <FormattedMessage {...literalMessages.new6403f} />
                       </Label>
                     ) : (
                       hasUnsavedChanges(active) && (
                         <Label color="orange" isCompact>
-                          Unsaved
+                          <FormattedMessage {...literalMessages.unsaved2ab06} />
                         </Label>
                       )
                     )}
@@ -494,7 +525,9 @@ const MultiEditWorkspace = ({
                       dispatch({ type: 'discard', name: active.name })
                     }
                   >
-                    Discard changes
+                    <FormattedMessage
+                      {...literalMessages.discardChangesfa8fc}
+                    />
                   </Button>
                   <ResourceActions
                     isOpen={isActionsOpen}
@@ -509,16 +542,24 @@ const MultiEditWorkspace = ({
                     items={[
                       {
                         label: active.isNew
-                          ? 'Discard new resource'
-                          : 'Close resource',
+                          ? i18nIntl.formatMessage(
+                              literalMessages.discardNewResourceefd00
+                            )
+                          : i18nIntl.formatMessage(
+                              literalMessages.closeResourcecfc01
+                            ),
                         onClick: () => requestRemove([active.name]),
                       },
                       ...(state.pr && isInPR(state, active.name)
                         ? [
                             {
                               label: isAddedByPR(active)
-                                ? 'Remove from PR (undo addition)…'
-                                : 'Remove changes from PR…',
+                                ? i18nIntl.formatMessage(
+                                    literalMessages.removeFromPrUndoAddition55f8d
+                                  )
+                                : i18nIntl.formatMessage(
+                                    literalMessages.removeChangesFromPrdefee
+                                  ),
                               onClick: () => setPendingRemoval([active.name]),
                             },
                           ]
@@ -528,7 +569,9 @@ const MultiEditWorkspace = ({
                             {
                               // Staged until the next save and undone from
                               // the sidebar, so it needs no confirmation.
-                              label: 'Delete resource',
+                              label: i18nIntl.formatMessage(
+                                literalMessages.deleteResource00c03
+                              ),
                               isDanger: true,
                               onClick: () =>
                                 dispatch({
@@ -540,27 +583,40 @@ const MultiEditWorkspace = ({
                         : []),
                     ]}
                   />
-                  <ToggleGroup aria-label="Layout" isCompact>
+                  <ToggleGroup
+                    aria-label={i18nIntl.formatMessage(
+                      literalMessages.layout972ad
+                    )}
+                    isCompact
+                  >
                     <ToggleGroupItem
                       icon={<CodeIcon />}
-                      text="Editor"
-                      aria-label="Editor"
+                      text={i18nIntl.formatMessage(literalMessages.editorc7e9f)}
+                      aria-label={i18nIntl.formatMessage(
+                        literalMessages.editorc7e9f
+                      )}
                       buttonId="mr-view-editor"
                       isSelected={view === 'editor'}
                       onChange={() => setView('editor')}
                     />
                     <ToggleGroupItem
                       icon={<ColumnsIcon />}
-                      text="Split"
-                      aria-label="Split"
+                      text={i18nIntl.formatMessage(literalMessages.splitfc823)}
+                      aria-label={i18nIntl.formatMessage(
+                        literalMessages.splitfc823
+                      )}
                       buttonId="mr-view-split"
                       isSelected={view === 'split'}
                       onChange={() => setView('split')}
                     />
                     <ToggleGroupItem
                       icon={<EyeIcon />}
-                      text="Preview"
-                      aria-label="Preview"
+                      text={i18nIntl.formatMessage(
+                        literalMessages.previewf1fbb
+                      )}
+                      aria-label={i18nIntl.formatMessage(
+                        literalMessages.previewf1fbb
+                      )}
                       buttonId="mr-view-preview"
                       isSelected={view === 'preview'}
                       onChange={() => setView('preview')}
@@ -590,13 +646,17 @@ const MultiEditWorkspace = ({
                         : active.metadataSkipped === 'unmergeable'
                         ? `${active.metadata?.name} could not be merged into this view, so it is left untouched.`
                         : active.layout === 'metadata'
-                        ? 'This resource has no content file.'
-                        : 'This resource has no metadata file.'}
+                        ? i18nIntl.formatMessage(
+                            literalMessages.thisResourceHasNoContentFileb59b2
+                          )
+                        : i18nIntl.formatMessage(
+                            literalMessages.thisResourceHasNoMetadataFile6ff13
+                          )}
                     </Alert>
                   )}
                   <ResourceIssues
                     issues={activeIssues}
-                    blocks="saving"
+                    blocks={i18nIntl.formatMessage(literalMessages.savinge7912)}
                     onGoToLine={(line) => revealLine(editorRef.current, line)}
                   />
                   <div className="lr-c-multi-edit__editor">
@@ -631,7 +691,10 @@ const MultiEditWorkspace = ({
                   <ResourcePreview
                     resource={active}
                     filterMap={filterMap}
-                    stageKey={previewStages[active.name] ?? 'card'}
+                    stageKey={
+                      previewStages[active.name] ??
+                      i18nIntl.formatMessage(literalMessages.card2ab05)
+                    }
                     onStageKeyChange={(key) =>
                       setPreviewStages((stages) => ({
                         ...stages,
@@ -714,7 +777,9 @@ const MultiEditWorkspace = ({
         onCancel={() => setPendingRemoval([])}
       />
       <span className="pf-v6-screen-reader" aria-live="polite">
-        {saving ? 'Saving changes' : ''}
+        {saving
+          ? i18nIntl.formatMessage(literalMessages.savingChanges21fc9)
+          : ''}
       </span>
     </div>
   );

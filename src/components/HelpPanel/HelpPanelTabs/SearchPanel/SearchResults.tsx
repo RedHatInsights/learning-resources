@@ -1,3 +1,4 @@
+import { literalMessages } from '../../../../Messages';
 import React, { useMemo, useState } from 'react';
 import {
   Content,
@@ -166,7 +167,9 @@ const SearchResults: React.FC<SearchResultsProps> = ({
             <>
               <DataList
                 key={`${activeToggle}-${bundleFilteredResults.length}`}
-                aria-label="Search results"
+                aria-label={intl.formatMessage(
+                  literalMessages.searchResults0144d
+                )}
               >
                 {paginatedResults.map((result) => (
                   <DataListItem key={result.id}>

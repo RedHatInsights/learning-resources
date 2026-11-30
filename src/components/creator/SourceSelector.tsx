@@ -1,3 +1,5 @@
+import { literalMessages } from '../../Messages';
+import { FormattedMessage, useIntl } from 'react-intl';
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
@@ -34,6 +36,7 @@ const SOURCE_MODE_REPO = 'repo';
 const SOURCE_MODE_PR = 'pr';
 
 const SourceSelector = (props: UseFieldApiConfig) => {
+  const i18nIntl = useIntl();
   const { input } = useFieldApi(props);
   const formApi = useFormApi();
   const { resumePR, setResumePR, setLoadedName } =
@@ -204,14 +207,17 @@ const SourceSelector = (props: UseFieldApiConfig) => {
     <div>
       <div className="pf-v6-c-form__group">
         <Content component="p">
-          Start a new pull request from scratch or a live doc, or continue an
-          open creator PR (updates that PR instead of opening another).
+          <FormattedMessage
+            {...literalMessages.startANewPullRequestFromScratchOr3e4bd}
+          />
         </Content>
       </div>
       <div className="pf-v6-c-form__group pf-v6-u-mb-md">
-        <ToggleGroup aria-label="Source type">
+        <ToggleGroup
+          aria-label={i18nIntl.formatMessage(literalMessages.sourceType5d02e)}
+        >
           <ToggleGroupItem
-            text="From repository"
+            text={i18nIntl.formatMessage(literalMessages.fromRepository7d8c0)}
             buttonId="source-mode-repo"
             isSelected={mode === SOURCE_MODE_REPO}
             onChange={(_event, selectedMode) => {
@@ -219,7 +225,7 @@ const SourceSelector = (props: UseFieldApiConfig) => {
             }}
           />
           <ToggleGroupItem
-            text="Continue open PR"
+            text={i18nIntl.formatMessage(literalMessages.continueOpenPra49cf)}
             buttonId="source-mode-pr"
             isSelected={mode === SOURCE_MODE_PR}
             onChange={(_event, selectedMode) => {
@@ -232,8 +238,10 @@ const SourceSelector = (props: UseFieldApiConfig) => {
         <label className="pf-v6-c-form__label">
           <span className="pf-v6-c-form__label-text">
             {mode === SOURCE_MODE_PR
-              ? 'Select an open pull request'
-              : 'Select source'}
+              ? i18nIntl.formatMessage(
+                  literalMessages.selectAnOpenPullRequest17729
+                )
+              : i18nIntl.formatMessage(literalMessages.selectSourcee58e9)}
           </span>
           <span className="pf-v6-c-form__label-required" aria-hidden="true">
             {' '}
@@ -244,8 +252,8 @@ const SourceSelector = (props: UseFieldApiConfig) => {
           <SearchInput
             placeholder={
               mode === SOURCE_MODE_PR
-                ? 'Search open PRs...'
-                : 'Search quickstarts...'
+                ? i18nIntl.formatMessage(literalMessages.searchOpenPrs8b2bb)
+                : i18nIntl.formatMessage(literalMessages.searchQuickstarts2f9df)
             }
             value={search}
             onChange={(_event, value) => setSearch(value)}
@@ -258,7 +266,7 @@ const SourceSelector = (props: UseFieldApiConfig) => {
           {error && (
             <Alert
               variant="danger"
-              title="Error"
+              title={i18nIntl.formatMessage(literalMessages.error7f2f6)}
               isInline
               className="pf-v6-u-mt-md"
             >
@@ -268,7 +276,12 @@ const SourceSelector = (props: UseFieldApiConfig) => {
 
           {!loading && !error && mode === SOURCE_MODE_REPO && (
             <div style={{ maxHeight: '300px', overflowY: 'auto' }}>
-              <DataList aria-label="Source selection" isCompact>
+              <DataList
+                aria-label={i18nIntl.formatMessage(
+                  literalMessages.sourceSelection0d39b
+                )}
+                isCompact
+              >
                 <DataListItem
                   key="scratch"
                   aria-labelledby="source-scratch"
@@ -290,7 +303,9 @@ const SourceSelector = (props: UseFieldApiConfig) => {
                                 selected === SOURCE_SCRATCH ? 700 : 400,
                             }}
                           >
-                            Start from scratch
+                            <FormattedMessage
+                              {...literalMessages.startFromScratch329c6}
+                            />
                           </button>
                         </DataListCell>,
                       ]}
@@ -336,7 +351,9 @@ const SourceSelector = (props: UseFieldApiConfig) => {
                       <DataListItemCells
                         dataListCells={[
                           <DataListCell key="empty-msg">
-                            No quickstarts found
+                            <FormattedMessage
+                              {...literalMessages.noQuickstartsFounda3833}
+                            />
                           </DataListCell>,
                         ]}
                       />
@@ -352,15 +369,23 @@ const SourceSelector = (props: UseFieldApiConfig) => {
               {creatorPRs.length === 0 ? (
                 <Alert
                   variant="info"
-                  title="No open creator pull requests"
+                  title={i18nIntl.formatMessage(
+                    literalMessages.noOpenCreatorPullRequestseb5a3
+                  )}
                   isInline
                   className="pf-v6-u-mt-md"
                 >
-                  Open pull requests submitted by the Quickstarts Creator appear
-                  here.
+                  <FormattedMessage
+                    {...literalMessages.openPullRequestsSubmittedByTheQuickstartsCreator9fcb4}
+                  />
                 </Alert>
               ) : (
-                <DataList aria-label="Open creator pull requests" isCompact>
+                <DataList
+                  aria-label={i18nIntl.formatMessage(
+                    literalMessages.openCreatorPullRequests3b9bb
+                  )}
+                  isCompact
+                >
                   {filteredPRs.map((pr) => {
                     const key = `pr:${pr.number}`;
                     return (
@@ -407,7 +432,9 @@ const SourceSelector = (props: UseFieldApiConfig) => {
                         <DataListItemCells
                           dataListCells={[
                             <DataListCell key="empty-msg">
-                              No matching pull requests
+                              <FormattedMessage
+                                {...literalMessages.noMatchingPullRequests1bca8}
+                              />
                             </DataListCell>,
                           ]}
                         />

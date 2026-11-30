@@ -1,5 +1,6 @@
+import { renderWithIntl as render } from '../config/renderWithIntl';
 import React, { useState } from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import Creator from './Creator';
 import {
   WorkspaceAction,

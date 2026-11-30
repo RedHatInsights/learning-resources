@@ -1,3 +1,5 @@
+import { literalMessages } from '../../Messages';
+import { useIntl } from 'react-intl';
 import React, { useState } from 'react';
 import {
   Button,
@@ -37,6 +39,7 @@ interface GlobalLearningResourcesFiltersMobileProps {
 export const GlobalLearningResourcesFiltersMobile: React.FC<
   GlobalLearningResourcesFiltersMobileProps
 > = ({ loader, loaderOptions, setLoaderOptions, setSortOrder }) => {
+  const i18nIntl = useIntl();
   const chrome = useChrome();
   const [filters] = loader(chrome.auth.getUser);
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
@@ -113,7 +116,9 @@ export const GlobalLearningResourcesFiltersMobile: React.FC<
             <TextInputGroupMain
               icon={<FilterIcon />}
               value={loaderOptions['display-name']}
-              placeholder="Find by name ..."
+              placeholder={i18nIntl.formatMessage(
+                literalMessages.findByName7158e
+              )}
               onChange={handleInputChange}
             />
           </TextInputGroup>
@@ -123,7 +128,9 @@ export const GlobalLearningResourcesFiltersMobile: React.FC<
               onClick={toggleMainMenu}
               isExpanded={activeMenu !== null}
               aria-expanded={activeMenu !== null}
-              aria-label="Filter menu toggle"
+              aria-label={i18nIntl.formatMessage(
+                literalMessages.filterMenuToggle9e506
+              )}
               className="lr-c-global-learning-resources-page__filters--icon"
             >
               <FilterIcon />

@@ -1,3 +1,5 @@
+import { literalMessages } from '../../Messages';
+import { FormattedMessage, useIntl } from 'react-intl';
 import React from 'react';
 import {
   Alert,
@@ -36,37 +38,43 @@ const CreatePRModal: React.FC<CreatePRModalProps> = ({
   isContinuePR = false,
   renameFrom = null,
 }) => {
+  const i18nIntl = useIntl();
   const showConfirm = !prLoading && !prResult && !prError;
 
   return (
     <Modal
       isOpen={isOpen}
       onClose={prLoading ? undefined : onClose}
-      aria-label={isContinuePR ? 'Update Pull Request' : 'Create Pull Request'}
+      aria-label={
+        isContinuePR
+          ? i18nIntl.formatMessage(literalMessages.updatePullRequest9cade)
+          : i18nIntl.formatMessage(literalMessages.createPullRequest64c12)
+      }
       variant="small"
     >
       <ModalHeader
         title={
           prResult
             ? isContinuePR
-              ? 'Pull Request Updated'
-              : 'Pull Request Created'
+              ? i18nIntl.formatMessage(literalMessages.pullRequestUpdated09379)
+              : i18nIntl.formatMessage(literalMessages.pullRequestCreated99d17)
             : prError
-            ? 'Pull Request Failed'
+            ? i18nIntl.formatMessage(literalMessages.pullRequestFailed26edb)
             : isContinuePR
-            ? 'Update Pull Request'
-            : 'Create Pull Request'
+            ? i18nIntl.formatMessage(literalMessages.updatePullRequest9cade)
+            : i18nIntl.formatMessage(literalMessages.createPullRequest64c12)
         }
       />
       <ModalBody>
         {showConfirm && (
           <Content component="p">
-            This will {isContinuePR ? 'update the existing' : 'submit a'} pull
-            request for <strong>{quickstartName}</strong> to the quickstarts
-            repository.
-            {isContinuePR
-              ? ' Changes are force-pushed to the same branch; a second PR is not opened.'
-              : ' The PR will be checked against existing quickstarts to determine if this is a new submission or an update.'}
+            <FormattedMessage
+              {...literalMessages.thisWillPullRequestForToTheQuickstarts779af}
+              values={{
+                isUpdate: Number(isContinuePR),
+                resourceName: <strong>{quickstartName}</strong>,
+              }}
+            />
           </Content>
         )}
         {showConfirm && renameFrom && (
@@ -75,31 +83,45 @@ const CreatePRModal: React.FC<CreatePRModalProps> = ({
             isInline
             title={
               isContinuePR
-                ? 'This renames the resource'
-                : 'This creates a separate resource'
+                ? i18nIntl.formatMessage(
+                    literalMessages.thisRenamesTheResource3ef6f
+                  )
+                : i18nIntl.formatMessage(
+                    literalMessages.thisCreatesASeparateResourcecc77c
+                  )
             }
             className="pf-v6-u-mt-md"
           >
-            {isContinuePR ? (
-              <>
-                docs/quickstarts/{renameFrom}/ will be moved to
-                docs/quickstarts/{quickstartName}/.
-              </>
-            ) : (
-              <>
-                docs/quickstarts/{quickstartName}/ is added and{' '}
-                docs/quickstarts/{renameFrom}/ is left as it is.
-              </>
-            )}{' '}
-            To keep the original folder, set the resource ID back to{' '}
-            <strong>{renameFrom}</strong>.
+            <FormattedMessage
+              {...literalMessages.toKeepTheOriginalFolderSetTheResource6414c}
+              values={{
+                value1: isContinuePR ? (
+                  <>
+                    <FormattedMessage
+                      {...literalMessages.docsQuickstartsWillBeMovedToDocsQuickstartsd7e3e}
+                      values={{ value1: renameFrom, value2: quickstartName }}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <FormattedMessage
+                      {...literalMessages.docsQuickstartsIsAddedAndDocsQuickstartsIscacd9}
+                      values={{ value1: quickstartName, value2: renameFrom }}
+                    />
+                  </>
+                ),
+                element2: <strong>{renameFrom}</strong>,
+              }}
+            />
           </Alert>
         )}
         {prLoading && (
           <div style={{ textAlign: 'center', padding: '24px 0' }}>
             <Spinner size="lg" />
             <Content component="p" className="pf-v6-u-mt-md">
-              Submitting pull request...
+              <FormattedMessage
+                {...literalMessages.submittingPullRequest464eb}
+              />
             </Content>
           </div>
         )}
@@ -108,8 +130,12 @@ const CreatePRModal: React.FC<CreatePRModalProps> = ({
             variant="success"
             title={
               isContinuePR
-                ? 'PR updated successfully'
-                : 'PR created successfully'
+                ? i18nIntl.formatMessage(
+                    literalMessages.prUpdatedSuccessfully55bbd
+                  )
+                : i18nIntl.formatMessage(
+                    literalMessages.prCreatedSuccessfully8ccc4
+                  )
             }
             isInline
           >
@@ -121,7 +147,11 @@ const CreatePRModal: React.FC<CreatePRModalProps> = ({
         {prError && (
           <Alert
             variant="danger"
-            title={isContinuePR ? 'Failed to update PR' : 'Failed to create PR'}
+            title={
+              isContinuePR
+                ? i18nIntl.formatMessage(literalMessages.failedToUpdatePr37a93)
+                : i18nIntl.formatMessage(literalMessages.failedToCreatePr34c93)
+            }
             isInline
           >
             {prError}
@@ -135,16 +165,18 @@ const CreatePRModal: React.FC<CreatePRModalProps> = ({
             onClick={onConfirm}
             icon={<CodeBranchIcon />}
           >
-            Confirm
+            <FormattedMessage {...literalMessages.confirm04a21} />
           </Button>
         )}
         {prError && (
           <Button variant="primary" onClick={onConfirm}>
-            Retry
+            <FormattedMessage {...literalMessages.retry9f5cd} />
           </Button>
         )}
         <Button variant="link" onClick={onClose} isDisabled={prLoading}>
-          {prResult ? 'Close' : 'Cancel'}
+          {prResult
+            ? i18nIntl.formatMessage(literalMessages.closebbfa7)
+            : i18nIntl.formatMessage(literalMessages.cancel77dfd)}
         </Button>
       </ModalFooter>
     </Modal>

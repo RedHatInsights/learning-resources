@@ -1,3 +1,5 @@
+import { literalMessages } from '../../Messages';
+import { FormattedMessage, useIntl } from 'react-intl';
 import {
   Banner,
   Button,
@@ -234,6 +236,7 @@ const PropUpdater = ({
 };
 
 const FileDownload = () => {
+  const i18nIntl = useIntl();
   const showGitService = useFlag(
     'platform.learning-resources.quickstarts.git-service'
   );
@@ -284,12 +287,21 @@ const FileDownload = () => {
 
   return (
     <div>
-      <Banner screenReaderText="Files successfully generated!" color="green">
+      <Banner
+        screenReaderText={i18nIntl.formatMessage(
+          literalMessages.filesSuccessfullyGeneratede99cf
+        )}
+        color="green"
+      >
         <Flex spaceItems={{ default: 'spaceItemsSm' }}>
           <FlexItem>
             <CheckCircleIcon />
           </FlexItem>
-          <FlexItem>Files successfully generated!</FlexItem>
+          <FlexItem>
+            <FormattedMessage
+              {...literalMessages.filesSuccessfullyGeneratede99cf}
+            />
+          </FlexItem>
         </Flex>
       </Banner>
 
@@ -297,21 +309,26 @@ const FileDownload = () => {
         <StackItem>
           {showGitService ? (
             <Content component="p">
-              Download these files or submit them directly as a pull request.
+              <FormattedMessage
+                {...literalMessages.downloadTheseFilesOrSubmitThemDirectlyAs1844c}
+              />
             </Content>
           ) : (
             <Content component="p">
-              Download these files and use them to create the learning resource
-              PR in the{' '}
-              <a
-                href="https://github.com/RedHatInsights/quickstarts/tree/main/docs/quickstarts"
-                target="_blank"
-                rel="noreferrer"
-              >
-                {' '}
-                correct repo
-              </a>
-              .
+              <FormattedMessage
+                {...literalMessages.downloadTheseFilesAndUseThemToCreatedcbd4}
+                values={{
+                  element1: (
+                    <a
+                      href="https://github.com/RedHatInsights/quickstarts/tree/main/docs/quickstarts"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <FormattedMessage {...literalMessages.correctRepo956e7} />
+                    </a>
+                  ),
+                }}
+              />
             </Content>
           )}
         </StackItem>
@@ -325,7 +342,10 @@ const FileDownload = () => {
                   icon={<DownloadIcon />}
                   onClick={() => files.forEach((file) => doDownload(file))}
                 >
-                  Download all ({files.length}) files
+                  <FormattedMessage
+                    {...literalMessages.downloadAllFilesed9d8}
+                    values={{ value1: files.length }}
+                  />
                 </Button>
               </FlexItem>
               <FlexItem>
@@ -335,7 +355,9 @@ const FileDownload = () => {
                   onClick={handleOpenPRModal}
                   isDisabled={!canCreatePR}
                 >
-                  {resumePR ? 'Update PR' : 'Create PR'}
+                  {resumePR
+                    ? i18nIntl.formatMessage(literalMessages.updatePr71b8c)
+                    : i18nIntl.formatMessage(literalMessages.createPrab28e)}
                 </Button>
               </FlexItem>
             </Flex>
@@ -345,7 +367,10 @@ const FileDownload = () => {
               icon={<DownloadIcon />}
               onClick={() => files.forEach((file) => doDownload(file))}
             >
-              Download all ({files.length}) files
+              <FormattedMessage
+                {...literalMessages.downloadAllFilesed9d8}
+                values={{ value1: files.length }}
+              />
             </Button>
           )}
         </StackItem>
@@ -378,8 +403,8 @@ const FileDownload = () => {
               isCode
               isReadOnly
               variant={ClipboardCopyVariant.expansion}
-              hoverTip="Copy"
-              clickTip="Copied"
+              hoverTip={i18nIntl.formatMessage(literalMessages.copyaf74f)}
+              clickTip={i18nIntl.formatMessage(literalMessages.copied8e3df)}
             >
               {file.content}
             </ClipboardCopy>
@@ -434,6 +459,7 @@ const CreatorWizard = ({
   currentKind,
   onChangeKindDirect,
 }: CreatorWizardProps) => {
+  const i18nIntl = useIntl();
   const chrome = useChrome();
   const showGitService = useFlag(
     'platform.learning-resources.quickstarts.git-service'
@@ -520,18 +546,28 @@ const CreatorWizard = ({
       <Tabs
         activeKey={viewMode}
         onSelect={(_, eventKey) => handleViewModeChange(eventKey as ViewMode)}
-        aria-label="Creator view mode"
+        aria-label={i18nIntl.formatMessage(
+          literalMessages.creatorViewMode10ff5
+        )}
         className="pf-v6-u-mb-md"
       >
         <Tab
-          eventKey="wizard"
-          title={<TabTitleText>Wizard</TabTitleText>}
-          tabContentId="wizard-tab"
+          eventKey={i18nIntl.formatMessage(literalMessages.wizardaf2c4)}
+          title={
+            <TabTitleText>
+              <FormattedMessage {...literalMessages.wizard127a6} />
+            </TabTitleText>
+          }
+          tabContentId={i18nIntl.formatMessage(literalMessages.wizardTab3d79b)}
         />
         <Tab
-          eventKey="creator"
-          title={<TabTitleText>Creator (YAML)</TabTitleText>}
-          tabContentId="creator-tab"
+          eventKey={i18nIntl.formatMessage(literalMessages.creatorca0dd)}
+          title={
+            <TabTitleText>
+              <FormattedMessage {...literalMessages.creatorYamla3edc} />
+            </TabTitleText>
+          }
+          tabContentId={i18nIntl.formatMessage(literalMessages.creatorTab10edb)}
         />
       </Tabs>
 

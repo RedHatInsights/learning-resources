@@ -1,3 +1,5 @@
+import { literalMessages } from '../../Messages';
+import { FormattedMessage, useIntl } from 'react-intl';
 import React, { useId, useState } from 'react';
 import { Button, Icon } from '@patternfly/react-core';
 import ExclamationCircleIcon from '@patternfly/react-icons/dist/dynamic/icons/exclamation-circle-icon';
@@ -39,6 +41,7 @@ const ResourceIssues = ({
   blocks,
   onGoToLine,
 }: ResourceIssuesProps) => {
+  const i18nIntl = useIntl();
   // Null follows the list's length; a toggle pins it. Kept while the
   // component stays mounted, so it carries across resources in multi-edit.
   const [pinned, setPinned] = useState<boolean | null>(null);
@@ -55,13 +58,19 @@ const ResourceIssues = ({
         {errors.length > 0 && (
           <span className="lr-c-resource-issues__count pf-m-danger">
             <StatusIcon severity="error" />
-            {`Fix ${plural(errors.length, 'problem')} before ${blocks}`}
+            {`Fix ${plural(
+              errors.length,
+              i18nIntl.formatMessage(literalMessages.problema5a0d)
+            )} before ${blocks}`}
           </span>
         )}
         {warnings.length > 0 && (
           <span className="lr-c-resource-issues__count">
             <StatusIcon severity="warning" />
-            {`${plural(warnings.length, 'suggestion')} (not blocking)`}
+            {`${plural(
+              warnings.length,
+              i18nIntl.formatMessage(literalMessages.suggestion97e94)
+            )} (not blocking)`}
           </span>
         )}
         <Button
@@ -71,7 +80,9 @@ const ResourceIssues = ({
           aria-controls={listId}
           onClick={() => setPinned(!expanded)}
         >
-          {expanded ? 'Hide details' : 'Show details'}
+          {expanded
+            ? i18nIntl.formatMessage(literalMessages.hideDetailsf8c24)
+            : i18nIntl.formatMessage(literalMessages.showDetails42c9c)}
         </Button>
       </div>
       {expanded && (
@@ -80,7 +91,9 @@ const ResourceIssues = ({
             <li key={i}>
               <StatusIcon severity={issue.severity} />
               <span className="pf-v6-screen-reader">
-                {issue.severity === 'error' ? 'Problem: ' : 'Suggestion: '}
+                {issue.severity === 'error'
+                  ? i18nIntl.formatMessage(literalMessages.problem7f2e2)
+                  : i18nIntl.formatMessage(literalMessages.suggestion6419a)}
               </span>
               <span>
                 {onGoToLine ? (
@@ -89,7 +102,10 @@ const ResourceIssues = ({
                     isInline
                     onClick={() => onGoToLine(issue.line)}
                   >
-                    Line {issue.line}
+                    <FormattedMessage
+                      {...literalMessages.line3eaec}
+                      values={{ value1: issue.line }}
+                    />
                   </Button>
                 ) : (
                   `Line ${issue.line}`
@@ -102,7 +118,9 @@ const ResourceIssues = ({
                 )}
                 : {issue.message}
                 {issue.existing &&
-                  ' The saved file already has this, so it does not block saving.'}
+                  i18nIntl.formatMessage(
+                    literalMessages.theSavedFileAlreadyHasThisSoItda047
+                  )}
               </span>
             </li>
           ))}

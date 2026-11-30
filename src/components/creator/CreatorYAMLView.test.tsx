@@ -1,11 +1,6 @@
+import { renderWithIntl as render } from '../../../config/renderWithIntl';
 import React from 'react';
-import {
-  act,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import CreatorYAMLView from './CreatorYAMLView';
 import { CreatorWizardContext, ResumePR } from './context';
 import { CreatorFiles } from './types';

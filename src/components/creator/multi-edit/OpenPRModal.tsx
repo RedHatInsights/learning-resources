@@ -1,3 +1,5 @@
+import { literalMessages } from '../../../Messages';
+import { FormattedMessage, useIntl } from 'react-intl';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
@@ -32,6 +34,7 @@ const OpenPRModal: React.FC<OpenPRModalProps> = ({
   onLoad,
   unsavedCount,
 }) => {
+  const i18nIntl = useIntl();
   const [prs, setPrs] = useState<CreatorPREntry[]>([]);
   const [loading, setLoading] = useState(false);
   const [loadingNumber, setLoadingNumber] = useState<number | null>(null);
@@ -94,11 +97,13 @@ const OpenPRModal: React.FC<OpenPRModalProps> = ({
       isOpen={isOpen}
       onClose={loadingNumber ? undefined : onClose}
       variant="medium"
-      aria-label="Continue open PR"
+      aria-label={i18nIntl.formatMessage(literalMessages.continueOpenPra49cf)}
     >
       <ModalHeader
-        title="Continue open PR"
-        description="Loads every resource the pull request changes, as it is on its branch."
+        title={i18nIntl.formatMessage(literalMessages.continueOpenPra49cf)}
+        description={i18nIntl.formatMessage(
+          literalMessages.loadsEveryResourceThePullRequestChangesAs5c265
+        )}
       />
       <ModalBody>
         {unsavedCount > 0 &&
@@ -107,7 +112,9 @@ const OpenPRModal: React.FC<OpenPRModalProps> = ({
               variant="warning"
               isInline
               title={`Opening a PR discards ${unsavedCount} unsaved ${
-                unsavedCount === 1 ? 'change' : 'changes'
+                unsavedCount === 1
+                  ? i18nIntl.formatMessage(literalMessages.change7550b)
+                  : i18nIntl.formatMessage(literalMessages.changes49a04)
               } in this workspace.`}
               className="pf-v6-u-mb-sm"
             />
@@ -116,15 +123,19 @@ const OpenPRModal: React.FC<OpenPRModalProps> = ({
               variant="danger"
               isInline
               title={`Discard ${unsavedCount} unsaved ${
-                unsavedCount === 1 ? 'change' : 'changes'
+                unsavedCount === 1
+                  ? i18nIntl.formatMessage(literalMessages.change7550b)
+                  : i18nIntl.formatMessage(literalMessages.changes49a04)
               } and open PR #${confirming}?`}
               actionLinks={
                 <>
                   <AlertActionLink onClick={() => handleOpen(confirming)}>
-                    Discard and open
+                    <FormattedMessage
+                      {...literalMessages.discardAndOpen96696}
+                    />
                   </AlertActionLink>
                   <AlertActionLink onClick={() => setConfirming(null)}>
-                    Keep my changes
+                    <FormattedMessage {...literalMessages.keepMyChanges118b1} />
                   </AlertActionLink>
                 </>
               }
@@ -132,11 +143,15 @@ const OpenPRModal: React.FC<OpenPRModalProps> = ({
             />
           ))}
         <SearchInput
-          placeholder="Search by title, number, or branch"
+          placeholder={i18nIntl.formatMessage(
+            literalMessages.searchByTitleNumberOrBranchfd674
+          )}
           value={search}
           onChange={(_e, value) => setSearch(value)}
           onClear={() => setSearch('')}
-          aria-label="Search pull requests"
+          aria-label={i18nIntl.formatMessage(
+            literalMessages.searchPullRequestsd64ed
+          )}
         />
         {error && (
           <Alert
@@ -149,13 +164,26 @@ const OpenPRModal: React.FC<OpenPRModalProps> = ({
         {loading ? (
           <Spinner size="lg" className="pf-v6-u-mt-md" />
         ) : (
-          <Table aria-label="Open creator pull requests" variant="compact">
+          <Table
+            aria-label={i18nIntl.formatMessage(
+              literalMessages.openCreatorPullRequests3b9bb
+            )}
+            variant="compact"
+          >
             <Thead>
               <Tr>
                 <Th>PR</Th>
-                <Th>Title</Th>
-                <Th>Updated</Th>
-                <Th screenReaderText="Actions" />
+                <Th>
+                  <FormattedMessage {...literalMessages.title768e0} />
+                </Th>
+                <Th>
+                  <FormattedMessage {...literalMessages.updatedf2f85} />
+                </Th>
+                <Th
+                  screenReaderText={i18nIntl.formatMessage(
+                    literalMessages.actionsc3cd6
+                  )}
+                />
               </Tr>
             </Thead>
             <Tbody>
@@ -170,13 +198,28 @@ const OpenPRModal: React.FC<OpenPRModalProps> = ({
                       #{pr.number}
                     </a>
                   </Td>
-                  <Td dataLabel="Title">{pr.title}</Td>
-                  <Td dataLabel="Updated">
+                  <Td
+                    dataLabel={i18nIntl.formatMessage(
+                      literalMessages.title768e0
+                    )}
+                  >
+                    {pr.title}
+                  </Td>
+                  <Td
+                    dataLabel={i18nIntl.formatMessage(
+                      literalMessages.updatedf2f85
+                    )}
+                  >
                     {pr.updatedAt
                       ? new Date(pr.updatedAt).toLocaleString()
                       : ''}
                   </Td>
-                  <Td dataLabel="Actions" isActionCell>
+                  <Td
+                    dataLabel={i18nIntl.formatMessage(
+                      literalMessages.actionsc3cd6
+                    )}
+                    isActionCell
+                  >
                     <Button
                       variant="secondary"
                       size="sm"
@@ -190,14 +233,18 @@ const OpenPRModal: React.FC<OpenPRModalProps> = ({
                       isDisabled={loadingNumber !== null}
                       aria-label={`Open PR #${pr.number}`}
                     >
-                      Open
+                      <FormattedMessage {...literalMessages.opencf9b7} />
                     </Button>
                   </Td>
                 </Tr>
               ))}
               {filtered.length === 0 && (
                 <Tr>
-                  <Td colSpan={4}>No open creator pull requests.</Td>
+                  <Td colSpan={4}>
+                    <FormattedMessage
+                      {...literalMessages.noOpenCreatorPullRequests64ad8}
+                    />
+                  </Td>
                 </Tr>
               )}
             </Tbody>
@@ -210,7 +257,7 @@ const OpenPRModal: React.FC<OpenPRModalProps> = ({
           onClick={onClose}
           isDisabled={loadingNumber !== null}
         >
-          Cancel
+          <FormattedMessage {...literalMessages.cancel77dfd} />
         </Button>
       </ModalFooter>
     </Modal>
