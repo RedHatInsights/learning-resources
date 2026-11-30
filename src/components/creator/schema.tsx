@@ -1,3 +1,5 @@
+import { literalMessages } from '../../Messages';
+import { FormattedMessage, useIntl } from 'react-intl';
 import {
   FormSpy,
   Schema,
@@ -28,6 +30,7 @@ import { MAX_TASKS, NAME_KIND, NAME_TASK_TITLES } from './steps/common';
 import { FilterData } from '../../utils/FiltersCategoryInterface';
 
 const CustomButtons = (props: WizardButtonsProps) => {
+  const i18nIntl = useIntl();
   return (
     <FormSpy
       subscription={{
@@ -53,11 +56,15 @@ const CustomButtons = (props: WizardButtonsProps) => {
               isDisabled={props.disableBack}
               onClick={() => props.handlePrev()}
             >
-              Back
+              <FormattedMessage {...literalMessages.backb52b3} />
             </Button>
 
             {computedNext !== undefined
-              ? props.renderNextButton({ submitLabel: 'Next' })
+              ? props.renderNextButton({
+                  submitLabel: i18nIntl.formatMessage(
+                    literalMessages.nextbc981
+                  ),
+                })
               : null}
           </>
         );

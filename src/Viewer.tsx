@@ -1,3 +1,5 @@
+import { literalMessages } from './Messages';
+import { FormattedMessage, useIntl } from 'react-intl';
 import React, { useEffect, useState } from 'react';
 import { useChrome } from '@redhat-cloud-services/frontend-components/useChrome';
 import {
@@ -32,6 +34,7 @@ export const Viewer = ({
   loader: UnwrappedLoader<typeof fetchAllData>;
   purgeCache: () => void;
 }) => {
+  const i18nIntl = useIntl();
   const chrome = useChrome();
   const [localFilter, setFilter] = useState('');
   const showBookmarks = useFlag('platform.learning-resources.bookmarks');
@@ -106,15 +109,26 @@ export const Viewer = ({
                     sectionCount={bookmarks.length}
                     emptyBody={
                       <EmptyState className="lr-c-empty_bookmarks">
-                        No bookmarked resources yet. Click the{' '}
-                        <OutlinedBookmarkedIcon className="pf-v6-u-mr-sm" />
-                        icon to pin it to your bookmarks here.
+                        <FormattedMessage
+                          {...literalMessages.noBookmarkedResourcesYetClickTheIconToe0012}
+                          values={{
+                            element1: (
+                              <OutlinedBookmarkedIcon className="pf-v6-u-mr-sm" />
+                            ),
+                          }}
+                        />
                       </EmptyState>
                     }
                     sectionTitle={
                       <span>
-                        <BookmarkedIcon className="pf-v6-u-mr-sm" />
-                        Bookmarks
+                        <FormattedMessage
+                          {...literalMessages.bookmarks2a0e0}
+                          values={{
+                            element1: (
+                              <BookmarkedIcon className="pf-v6-u-mr-sm" />
+                            ),
+                          }}
+                        />
                       </span>
                     }
                     sectionQuickStarts={bookmarks}
@@ -126,8 +140,12 @@ export const Viewer = ({
                 filterMap={filterMap}
                 sectionName="documentation"
                 sectionCount={documentation.length}
-                sectionTitle="Documentation"
-                sectionDescription="Technical information for using the service"
+                sectionTitle={i18nIntl.formatMessage(
+                  literalMessages.documentation9e9cf
+                )}
+                sectionDescription={i18nIntl.formatMessage(
+                  literalMessages.technicalInformationForUsingTheServicefa6b1
+                )}
                 sectionQuickStarts={documentation}
               />
               <CatalogSection
@@ -135,8 +153,12 @@ export const Viewer = ({
                 purgeCache={purgeCache}
                 filterMap={filterMap}
                 sectionCount={quickStarts.length}
-                sectionTitle="Quick starts"
-                sectionDescription="Step-by-step instructions and tasks"
+                sectionTitle={i18nIntl.formatMessage(
+                  literalMessages.quickStarts7912f
+                )}
+                sectionDescription={i18nIntl.formatMessage(
+                  literalMessages.stepByStepInstructionsAndTasksd5361
+                )}
                 sectionQuickStarts={quickStarts}
               />
               <CatalogSection
@@ -144,8 +166,12 @@ export const Viewer = ({
                 purgeCache={purgeCache}
                 filterMap={filterMap}
                 sectionCount={learningPaths.length}
-                sectionTitle="Learning paths"
-                sectionDescription="Collections of learning materials contributing to a common use case"
+                sectionTitle={i18nIntl.formatMessage(
+                  literalMessages.learningPathsbe81c
+                )}
+                sectionDescription={i18nIntl.formatMessage(
+                  literalMessages.collectionsOfLearningMaterialsContributingToACommon7fa6d
+                )}
                 sectionQuickStarts={learningPaths}
               />
               <CatalogSection
@@ -153,8 +179,12 @@ export const Viewer = ({
                 purgeCache={purgeCache}
                 filterMap={filterMap}
                 sectionCount={other.length}
-                sectionTitle="Other content types"
-                sectionDescription="Tutorials, videos, e-books, and more to help you build your skills"
+                sectionTitle={i18nIntl.formatMessage(
+                  literalMessages.otherContentTypes56465
+                )}
+                sectionDescription={i18nIntl.formatMessage(
+                  literalMessages.tutorialsVideosEBooksAndMoreToHelp6c1c1
+                )}
                 sectionQuickStarts={other}
               />
             </SidebarContent>

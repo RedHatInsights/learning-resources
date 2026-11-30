@@ -1,3 +1,5 @@
+import { literalMessages } from '../../Messages';
+import { FormattedMessage, useIntl } from 'react-intl';
 import {
   AllQuickStartStates,
   QuickStartContext,
@@ -42,6 +44,7 @@ const CreatorPreview = ({
    */
   onStageChange?: (stage: CreatorWizardStage) => void;
 }) => {
+  const i18nIntl = useIntl();
   const allQuickStarts = useMemo(() => [quickStart], [quickStart]);
   const [quickStartStates, setQuickStartStates] = useState<AllQuickStartStates>(
     {}
@@ -136,7 +139,14 @@ const CreatorPreview = ({
       {showTitle && (
         <FlexItem>
           <Title headingLevel="h2" size="xl" className="pf-v6-u-mb-md">
-            Live {showPanel ? kindMeta.displayName : 'card'} preview
+            <FormattedMessage
+              {...literalMessages.livePreview7f988}
+              values={{
+                value1: showPanel
+                  ? kindMeta.displayName
+                  : i18nIntl.formatMessage(literalMessages.card2ab05),
+              }}
+            />
           </Title>
         </FlexItem>
       )}

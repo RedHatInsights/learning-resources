@@ -1,3 +1,5 @@
+import { literalMessages } from '../../../Messages';
+import { FormattedMessage, useIntl } from 'react-intl';
 import React, { useRef, useState } from 'react';
 import {
   Button,
@@ -129,6 +131,7 @@ const ResourceSidebar: React.FC<ResourceSidebarProps> = ({
   onRestore,
   onUndoRestore,
 }) => {
+  const i18nIntl = useIntl();
   const [search, setSearch] = useState('');
 
   // Keyed by name alone, so toggling Restore and Undo keeps a row in place.
@@ -239,7 +242,9 @@ const ResourceSidebar: React.FC<ResourceSidebarProps> = ({
             )}
             <span className="lr-c-multi-edit__resource-text">{title}</span>
             {dirty && !r.isNew && (
-              <span className="pf-v6-screen-reader"> (unsaved)</span>
+              <span className="pf-v6-screen-reader">
+                <FormattedMessage {...literalMessages.unsaved3c4a5} />
+              </span>
             )}
           </span>
           <span className="lr-c-multi-edit__resource-meta">
@@ -248,31 +253,43 @@ const ResourceSidebar: React.FC<ResourceSidebarProps> = ({
             </span>
             {r.isNew && (
               <Label color="blue" isCompact>
-                New
+                <FormattedMessage {...literalMessages.new6403f} />
               </Label>
             )}
             {r.renamedFrom && (
               <Tooltip content={`Renamed from ${r.renamedFrom}`}>
                 <Label color="purple" isCompact>
-                  Renamed
-                  <span className="pf-v6-screen-reader">
-                    {' '}
-                    from {r.renamedFrom}
-                  </span>
+                  <FormattedMessage
+                    {...literalMessages.renamed45272}
+                    values={{
+                      element1: (
+                        <span className="pf-v6-screen-reader">
+                          <FormattedMessage
+                            {...literalMessages.from89fde}
+                            values={{ value1: r.renamedFrom }}
+                          />
+                        </span>
+                      ),
+                    }}
+                  />
                 </Label>
               </Tooltip>
             )}
             {problem && (
               <Tooltip content={problem}>
                 <Icon status="danger" size="sm">
-                  <ExclamationCircleIcon aria-label="Has a problem" />
+                  <ExclamationCircleIcon
+                    aria-label={i18nIntl.formatMessage(
+                      literalMessages.hasAProblemb6f65
+                    )}
+                  />
                 </Icon>
               </Tooltip>
             )}
           </span>
         </button>
         <RowAction
-          tooltip="Close"
+          tooltip={i18nIntl.formatMessage(literalMessages.closebbfa7)}
           label={`Close ${title}`}
           icon={<TimesIcon />}
           onClick={() => onRemove(r.name)}
@@ -312,15 +329,22 @@ const ResourceSidebar: React.FC<ResourceSidebarProps> = ({
   );
 
   return (
-    <nav className="lr-c-multi-edit__sidebar" aria-label="Resources">
+    <nav
+      className="lr-c-multi-edit__sidebar"
+      aria-label={i18nIntl.formatMessage(literalMessages.resources87df6)}
+    >
       {entries.length >= SEARCH_THRESHOLD && (
         <div className="lr-c-multi-edit__sidebar-header">
           <SearchInput
-            placeholder="Filter resources"
+            placeholder={i18nIntl.formatMessage(
+              literalMessages.filterResources70c71
+            )}
             value={search}
             onChange={(_e, value) => setSearch(value)}
             onClear={() => setSearch('')}
-            aria-label="Filter resources"
+            aria-label={i18nIntl.formatMessage(
+              literalMessages.filterResources70c71
+            )}
           />
         </div>
       )}
@@ -329,7 +353,7 @@ const ResourceSidebar: React.FC<ResourceSidebarProps> = ({
           // A thin rule where one group gives way to the next.
           const groupStart =
             i > 0 && groupOf(shown[i - 1]) !== groupOf(e)
-              ? ' pf-m-group-start'
+              ? i18nIntl.formatMessage(literalMessages.pfMGroupStart3c9a3)
               : '';
           return 'resource' in e
             ? renderResource(e.resource, groupStart)
@@ -337,7 +361,7 @@ const ResourceSidebar: React.FC<ResourceSidebarProps> = ({
         })}
         {shown.length === 0 && entries.length > 0 && (
           <li className="lr-c-multi-edit__resource-empty">
-            No resources match.
+            <FormattedMessage {...literalMessages.noResourcesMatch93e84} />
           </li>
         )}
       </ul>

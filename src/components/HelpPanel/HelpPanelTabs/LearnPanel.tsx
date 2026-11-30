@@ -1,3 +1,4 @@
+import { literalMessages } from '../../../Messages';
 import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import {
   Button,
@@ -39,7 +40,7 @@ import { AngleRightIcon, ExternalLinkAltIcon } from '@patternfly/react-icons';
 import axios from 'axios';
 import { API_BASE, FAVORITES } from '../../../hooks/useQuickStarts';
 import { FiltersMetadata } from '../../../utils/FiltersCategoryInterface';
-import { useIntl } from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
 import messages from '../../../Messages';
 import {
   AllQuickStartStates,
@@ -615,8 +616,8 @@ const LearnPanelContent: React.FC<{
                   className="pf-v6-u-p-0"
                   aria-label={
                     activeQuickStart.metadata.favorite
-                      ? 'Remove bookmark'
-                      : 'Add bookmark'
+                      ? intl.formatMessage(literalMessages.removeBookmark7da72)
+                      : intl.formatMessage(literalMessages.addBookmark5e57a)
                   }
                 />
               </FlexItem>
@@ -629,8 +630,15 @@ const LearnPanelContent: React.FC<{
               </Title>
               {activeQuickStart.spec.durationMinutes && (
                 <span>
-                  {activeQuickStart.spec.type?.text || 'Quick start'} •{' '}
-                  {activeQuickStart.spec.durationMinutes} minutes
+                  <FormattedMessage
+                    {...literalMessages.minutes20255}
+                    values={{
+                      value1:
+                        activeQuickStart.spec.type?.text ||
+                        intl.formatMessage(literalMessages.quickStartb342f),
+                      value2: activeQuickStart.spec.durationMinutes,
+                    }}
+                  />
                 </span>
               )}
             </div>
@@ -775,7 +783,9 @@ const LearnPanelContent: React.FC<{
                       {!isHomePage && (
                         <ToggleGroup
                           isCompact
-                          aria-label="Filter by scope"
+                          aria-label={intl.formatMessage(
+                            literalMessages.filterByScope4004a
+                          )}
                           data-ouia-component-id="help-panel-scope-toggle"
                         >
                           <ToggleGroupItem
@@ -810,7 +820,11 @@ const LearnPanelContent: React.FC<{
                   data-ouia-component-id="help-panel-learning-resources-list"
                 >
                   {filteredResources.length > 0 ? (
-                    <DataList aria-label="Learning resources">
+                    <DataList
+                      aria-label={intl.formatMessage(
+                        literalMessages.learningResources3ffcb
+                      )}
+                    >
                       {paginatedResources.map(
                         (resource: ExtendedQuickstart) => (
                           <DataListItem key={resource.metadata.name}>

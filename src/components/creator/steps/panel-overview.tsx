@@ -1,3 +1,5 @@
+import { literalMessages } from '../../../Messages';
+import { FormattedMessage } from 'react-intl';
 import { ItemKind, metaForKind } from '../meta';
 import { WizardField } from '@data-driven-forms/pf4-component-mapper';
 import { componentTypes } from '@data-driven-forms/react-form-renderer';
@@ -44,7 +46,14 @@ export function makePanelOverviewStep({
       {
         component: componentTypes.PLAIN_TEXT,
         name: 'internal-text-overview-header',
-        label: <Title headingLevel="h3">{meta.displayName} overview</Title>,
+        label: (
+          <Title headingLevel="h3">
+            <FormattedMessage
+              {...literalMessages.overview61a36}
+              values={{ value1: meta.displayName }}
+            />
+          </Title>
+        ),
       },
       {
         component: componentTypes.TEXTAREA,

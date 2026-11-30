@@ -1,3 +1,5 @@
+import { literalMessages } from '../../Messages';
+import { FormattedMessage, useIntl } from 'react-intl';
 import React from 'react';
 import { Spinner, Tab, TabTitleText, Tabs } from '@patternfly/react-core';
 import './GlobalLearningResourcesTabs.scss';
@@ -17,6 +19,7 @@ interface GlobalLearningResourcesTabsProps {
 const GlobalLearningResourcesTabs: React.FC<
   GlobalLearningResourcesTabsProps
 > = ({ loader, loaderOptions }) => {
+  const i18nIntl = useIntl();
   const [searchParams] = useSearchParams();
   const chrome = useChrome();
   type LoaderResponse = [unknown, QuickStart[]];
@@ -31,13 +34,15 @@ const GlobalLearningResourcesTabs: React.FC<
 
   return (
     <Tabs
-      aria-label="Tab"
-      role="region"
+      aria-label={i18nIntl.formatMessage(literalMessages.tabfe06e)}
+      role={i18nIntl.formatMessage(literalMessages.regiona94a5)}
       className="lr-c-global-learning-resources-tabs pf-v6-u-pt-md pf-v6-u-pl-xl"
-      activeKey={searchParams.get('tab')!}
+      activeKey={
+        searchParams.get(i18nIntl.formatMessage(literalMessages.tabe9746))!
+      }
     >
       <Tab
-        eventKey="all"
+        eventKey={i18nIntl.formatMessage(literalMessages.alld87c4)}
         title={
           <Link
             to={{
@@ -46,15 +51,21 @@ const GlobalLearningResourcesTabs: React.FC<
             }}
           >
             <TabTitleText>
-              All learning resources (
-              {!loader ? <Spinner size="md" /> : quickStarts.length})
+              <FormattedMessage
+                {...literalMessages.allLearningResources99972}
+                values={{
+                  value1: !loader ? <Spinner size="md" /> : quickStarts.length,
+                }}
+              />
             </TabTitleText>
           </Link>
         }
-        tabContentId="refTabResources"
+        tabContentId={i18nIntl.formatMessage(
+          literalMessages.reftabresources74254
+        )}
       />
       <Tab
-        eventKey="bookmarks"
+        eventKey={i18nIntl.formatMessage(literalMessages.bookmarks6f48b)}
         title={
           <Link
             to={{
@@ -63,12 +74,22 @@ const GlobalLearningResourcesTabs: React.FC<
             }}
           >
             <TabTitleText>
-              My bookmarked resources (
-              {!loader ? <Spinner size="md" /> : bookmarkedResourcesCount})
+              <FormattedMessage
+                {...literalMessages.myBookmarkedResourcesb7007}
+                values={{
+                  value1: !loader ? (
+                    <Spinner size="md" />
+                  ) : (
+                    bookmarkedResourcesCount
+                  ),
+                }}
+              />
             </TabTitleText>
           </Link>
         }
-        tabContentId="refTabBookmarks"
+        tabContentId={i18nIntl.formatMessage(
+          literalMessages.reftabbookmarks56836
+        )}
       />
     </Tabs>
   );

@@ -1,3 +1,5 @@
+import { literalMessages } from '../../../Messages';
+import { FormattedMessage, useIntl } from 'react-intl';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
@@ -72,6 +74,7 @@ const ReviewChangesModal: React.FC<ReviewChangesModalProps> = ({
   saving,
   error,
 }) => {
+  const i18nIntl = useIntl();
   const isUpdate = !!state.pr;
   const snapshot = useMemo(
     () => (isOpen ? snapshotChanges(state) : null),
@@ -173,6 +176,15 @@ const ReviewChangesModal: React.FC<ReviewChangesModalProps> = ({
     .filter(Boolean)
     .join(' and ');
 
+  const resourceStates = [
+    [i18nIntl.formatMessage(literalMessages.deleted441bd), deleted, 'deleted'],
+    [
+      i18nIntl.formatMessage(literalMessages.restoredb54d6),
+      restored,
+      'restored',
+    ],
+  ] as const;
+
   return (
     <Modal
       isOpen={isOpen}
@@ -184,7 +196,9 @@ const ReviewChangesModal: React.FC<ReviewChangesModalProps> = ({
     >
       <ModalHeader
         title={
-          isUpdate ? `Save to PR #${state.pr?.number}` : 'Create pull request'
+          isUpdate
+            ? `Save to PR #${state.pr?.number}`
+            : i18nIntl.formatMessage(literalMessages.createPullRequestf15f5)
         }
         labelId="mr-review-title"
         description={
@@ -198,12 +212,15 @@ const ReviewChangesModal: React.FC<ReviewChangesModalProps> = ({
           <Alert
             variant="danger"
             isInline
-            title="Fix these problems before saving"
+            title={i18nIntl.formatMessage(
+              literalMessages.fixTheseProblemsBeforeSavingc2832
+            )}
             className="pf-v6-u-mb-md"
           >
             <Content component="p">
-              Nothing is saved until these are fixed. Problems in a
-              resource&apos;s YAML are also marked on their line in the editor.
+              <FormattedMessage
+                {...literalMessages.nothingIsSavedUntilTheseAreFixedProblems274bf}
+              />
             </Content>
             <ul>
               {problems.map((p) => (
@@ -220,16 +237,19 @@ const ReviewChangesModal: React.FC<ReviewChangesModalProps> = ({
             isInline
             title={
               error.isConflict
-                ? 'The pull request changed since it was loaded'
-                : 'Save failed'
+                ? i18nIntl.formatMessage(
+                    literalMessages.thePullRequestChangedSinceItWasLoaded8c883
+                  )
+                : i18nIntl.formatMessage(literalMessages.saveFailed0a444)
             }
             className="pf-v6-u-mb-md"
           >
             <span className="lr-c-multi-edit__pre-wrap">{error.message}</span>
             {error.isConflict && (
               <Content component="p">
-                Your edits are kept. Copy anything you need, then reopen the PR
-                with Continue open PR before saving again.
+                <FormattedMessage
+                  {...literalMessages.yourEditsAreKeptCopyAnythingYouNeedd9bb7}
+                />
               </Content>
             )}
           </Alert>
@@ -239,7 +259,9 @@ const ReviewChangesModal: React.FC<ReviewChangesModalProps> = ({
           <div className="lr-c-multi-edit-review">
             <ul
               className="lr-c-multi-edit-review__files"
-              aria-label="Changed files"
+              aria-label={i18nIntl.formatMessage(
+                literalMessages.changedFilesfe25a
+              )}
             >
               {resourceNames.map((name) => {
                 const resource = resourceByName.get(name);
@@ -251,12 +273,12 @@ const ReviewChangesModal: React.FC<ReviewChangesModalProps> = ({
                       {title}
                       {resource?.isNew && (
                         <Label color="blue" isCompact>
-                          New
+                          <FormattedMessage {...literalMessages.new6403f} />
                         </Label>
                       )}
                       {renamedTo && (
                         <Label color="purple" isCompact>
-                          Renamed
+                          <FormattedMessage {...literalMessages.renamede5ad1} />
                         </Label>
                       )}
                     </span>
@@ -283,12 +305,7 @@ const ReviewChangesModal: React.FC<ReviewChangesModalProps> = ({
                   </li>
                 );
               })}
-              {(
-                [
-                  ['Deleted', deleted, 'deleted'],
-                  ['Restored', restored, 'restored'],
-                ] as const
-              ).map(
+              {resourceStates.map(
                 ([heading, list, status]) =>
                   list.length > 0 && (
                     <li key={status}>
@@ -321,7 +338,9 @@ const ReviewChangesModal: React.FC<ReviewChangesModalProps> = ({
               {reverted.length > 0 && (
                 <li>
                   <span className="lr-c-multi-edit-review__resource">
-                    Changes removed from PR
+                    <FormattedMessage
+                      {...literalMessages.changesRemovedFromPrb258b}
+                    />
                   </span>
                   <ul>
                     {reverted.map((r) => (
@@ -349,14 +368,18 @@ const ReviewChangesModal: React.FC<ReviewChangesModalProps> = ({
                     <strong>{selected.name}</strong>
                     <span className="lr-c-multi-edit-review__subtle">
                       {selected.status === 'deleted'
-                        ? 'deleted when the PR merges'
+                        ? i18nIntl.formatMessage(
+                            literalMessages.deletedWhenThePrMerges026c6
+                          )
                         : selected.status === 'restored'
-                        ? 'restored as it was before this PR'
+                        ? i18nIntl.formatMessage(
+                            literalMessages.restoredAsItWasBeforeThisPra460f
+                          )
                         : selected.isNew
-                        ? 'new file'
+                        ? i18nIntl.formatMessage(literalMessages.newFile6e7df)
                         : selected.previousPath
                         ? `moved from ${selected.previousPath}`
-                        : 'changes'}
+                        : i18nIntl.formatMessage(literalMessages.changes49a04)}
                     </span>
                   </div>
                   <div className="lr-c-multi-edit-review__diff-editor">
@@ -377,7 +400,9 @@ const ReviewChangesModal: React.FC<ReviewChangesModalProps> = ({
           {!isUpdate && (
             <>
               <FormGroup
-                label="Pull request title"
+                label={i18nIntl.formatMessage(
+                  literalMessages.pullRequestTitle6ef8f
+                )}
                 isRequired
                 fieldId="mr-pr-title"
               >
@@ -385,11 +410,18 @@ const ReviewChangesModal: React.FC<ReviewChangesModalProps> = ({
                   id="mr-pr-title"
                   isRequired
                   value={prTitle}
-                  placeholder="e.g. Update Inventory documentation URLs"
+                  placeholder={i18nIntl.formatMessage(
+                    literalMessages.eGUpdateInventoryDocumentationUrlsa2cc0
+                  )}
                   onChange={(_e, value) => setPrTitle(value)}
                 />
               </FormGroup>
-              <FormGroup label="Pull request description" fieldId="mr-pr-body">
+              <FormGroup
+                label={i18nIntl.formatMessage(
+                  literalMessages.pullRequestDescription6bcfb
+                )}
+                fieldId="mr-pr-body"
+              >
                 <TextArea
                   id="mr-pr-body"
                   value={prBody}
@@ -401,7 +433,7 @@ const ReviewChangesModal: React.FC<ReviewChangesModalProps> = ({
             </>
           )}
           <FormGroup
-            label="Commit message"
+            label={i18nIntl.formatMessage(literalMessages.commitMessagea6359)}
             isRequired
             fieldId="mr-commit-message"
           >
@@ -422,10 +454,12 @@ const ReviewChangesModal: React.FC<ReviewChangesModalProps> = ({
           isDisabled={!canSave}
           isLoading={saving}
         >
-          {isUpdate ? `Save to PR #${state.pr?.number}` : 'Create pull request'}
+          {isUpdate
+            ? `Save to PR #${state.pr?.number}`
+            : i18nIntl.formatMessage(literalMessages.createPullRequestf15f5)}
         </Button>
         <Button variant="link" onClick={onClose} isDisabled={saving}>
-          Cancel
+          <FormattedMessage {...literalMessages.cancel77dfd} />
         </Button>
       </ModalFooter>
     </Modal>
@@ -456,14 +490,18 @@ const RemovalSummary: React.FC<{ resource: WorkspaceResource }> = ({
 }) => (
   <div className="lr-c-multi-edit-review__removal">
     <Content component="p">
-      This pull request&apos;s changes to{' '}
-      <strong>{resourceTitle(resource)}</strong> are removed. Its files in{' '}
-      <code>{resource.path}/</code> go back to how they were before this PR, or
-      the directory goes away if this PR added it.
+      <FormattedMessage
+        {...literalMessages.thisPullRequestSChangesToAreRemovede978d}
+        values={{
+          element1: <strong>{resourceTitle(resource)}</strong>,
+          element2: <code>{resource.path}/</code>,
+        }}
+      />
     </Content>
     <Content component="small">
-      This is not a deletion of a published resource; nothing outside this pull
-      request changes.
+      <FormattedMessage
+        {...literalMessages.thisIsNotADeletionOfAPublished48105}
+      />
     </Content>
   </div>
 );

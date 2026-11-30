@@ -1,3 +1,5 @@
+import { literalMessages } from '../../../Messages';
+import { FormattedMessage } from 'react-intl';
 import React, { useContext } from 'react';
 import { WizardButtonsProps } from '@data-driven-forms/pf4-component-mapper';
 import { Button } from '@patternfly/react-core';
@@ -21,7 +23,7 @@ const DownloadStepButtons = (props: WizardButtonsProps) => {
         isDisabled={props.disableBack}
         onClick={() => props.handlePrev()}
       >
-        Back
+        <FormattedMessage {...literalMessages.backb52b3} />
       </Button>
 
       <Button
@@ -30,7 +32,9 @@ const DownloadStepButtons = (props: WizardButtonsProps) => {
         icon={<PlusCircleIcon />}
         onClick={resetCreator}
       >
-        Add another learning resource
+        <FormattedMessage
+          {...literalMessages.addAnotherLearningResourced11db}
+        />
       </Button>
     </>
   );

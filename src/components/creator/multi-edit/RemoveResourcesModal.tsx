@@ -1,3 +1,5 @@
+import { literalMessages } from '../../../Messages';
+import { FormattedMessage, useIntl } from 'react-intl';
 import React from 'react';
 import {
   Button,
@@ -47,6 +49,7 @@ const RemoveResourcesModal: React.FC<RemoveResourcesModalProps> = ({
   onClose,
   onCancel,
 }) => {
+  const i18nIntl = useIntl();
   const fromPR = pr ? resources.filter((r) => inPR.includes(r.name)) : [];
   const lost = resources.filter(
     (r) => hasUnsavedChanges(r) && !inPR.includes(r.name)
@@ -68,61 +71,81 @@ const RemoveResourcesModal: React.FC<RemoveResourcesModalProps> = ({
       className="learning-resources"
     >
       <ModalHeader
-        title={
+        title={i18nIntl.formatMessage(
           onlyNew
-            ? `Discard new ${count === 1 ? 'resource' : `${count} resources`}?`
-            : `Close ${count === 1 ? 'resource' : `${count} resources`}?`
-        }
+            ? literalMessages.discardNewResources
+            : literalMessages.closeResourceCount,
+          { count }
+        )}
         labelId="mr-remove-title"
         titleIconVariant="warning"
       />
       <ModalBody>
         {fromPREdited.length > 0 && (
           <Content component="p">
-            <strong>{names(fromPREdited)}</strong>{' '}
-            {fromPREdited.length === 1 ? 'is' : 'are'} changed by PR #
-            {pr?.number}. Remove changes from PR restores{' '}
-            {fromPREdited.length === 1 ? 'it' : 'them'} to how{' '}
-            {fromPREdited.length === 1 ? 'it was' : 'they were'} before this PR
-            on your next save.
+            <FormattedMessage
+              {...literalMessages.changedByPrRemoveChangesFromPrRestores1af65}
+              values={{
+                resourceNames: <strong>{names(fromPREdited)}</strong>,
+                count: fromPREdited.length,
+                prNumber: pr?.number,
+              }}
+            />
           </Content>
         )}
         {fromPRAdded.length > 0 && (
           <Content component="p">
-            <strong>{names(fromPRAdded)}</strong>{' '}
-            {fromPRAdded.length === 1 ? 'was' : 'were'} added by PR #
-            {pr?.number}. Remove changes from PR undoes the addition on your
-            next save.
+            <FormattedMessage
+              {...literalMessages.addedByPrRemoveChangesFromPrUndoes4434c}
+              values={{
+                resourceNames: <strong>{names(fromPRAdded)}</strong>,
+                count: fromPRAdded.length,
+                prNumber: pr?.number,
+              }}
+            />
           </Content>
         )}
         {fromPR.some(hasUnsavedChanges) && (
           <Content component="p">
-            Closing only discards unsaved changes to{' '}
-            <strong>{names(fromPR.filter(hasUnsavedChanges))}</strong>.
+            <FormattedMessage
+              {...literalMessages.closingOnlyDiscardsUnsavedChangesTo76103}
+              values={{
+                element1: (
+                  <strong>{names(fromPR.filter(hasUnsavedChanges))}</strong>
+                ),
+              }}
+            />
           </Content>
         )}
         {edited.length > 0 && (
           <Content component="p">
-            Unsaved changes to <strong>{names(edited)}</strong> will be lost.
+            <FormattedMessage
+              {...literalMessages.unsavedChangesToWillBeLost3c301}
+              values={{ element1: <strong>{names(edited)}</strong> }}
+            />
           </Content>
         )}
         {created.length > 0 && (
           <Content component="p">
-            <strong>{names(created)}</strong>{' '}
-            {created.length === 1 ? 'has' : 'have'} not been saved yet and will
-            be discarded.
+            <FormattedMessage
+              {...literalMessages.notBeenSavedYetAndWillBeDiscarded3569b}
+              values={{
+                resourceNames: <strong>{names(created)}</strong>,
+                count: created.length,
+              }}
+            />
           </Content>
         )}
         {!onlyNew && (
           <Content component="small">
-            {fromPR.length > 0
-              ? 'Close only keeps everything already saved to the PR. '
-              : ''}
-            Closing never deletes a published resource
-            {fromPR.length === 0 && pr
-              ? `, and changes already saved to PR #${pr.number} stay in it`
-              : ''}
-            . To delete one, use Delete resource.
+            <FormattedMessage
+              {...literalMessages.closingNeverDeletesAPublishedResourceToDeletefe712}
+              values={{
+                hasFromPR: Number(fromPR.length > 0),
+                hasOtherPR: Number(fromPR.length === 0 && !!pr),
+                prNumber: pr?.number,
+              }}
+            />
           </Content>
         )}
       </ModalBody>
@@ -130,23 +153,23 @@ const RemoveResourcesModal: React.FC<RemoveResourcesModalProps> = ({
         {fromPR.length > 0 ? (
           <>
             <Button variant="danger" onClick={onRemoveFromPR}>
-              Remove changes from PR
+              <FormattedMessage {...literalMessages.removeChangesFromPr2d201} />
             </Button>
             <Button variant="secondary" onClick={onClose}>
-              Close only
+              <FormattedMessage {...literalMessages.closeOnlyd8a77} />
             </Button>
           </>
         ) : (
           <Button variant="danger" onClick={onClose}>
             {onlyNew
-              ? 'Discard'
+              ? i18nIntl.formatMessage(literalMessages.discard36fff)
               : count === 1
-              ? 'Close resource'
-              : 'Close resources'}
+              ? i18nIntl.formatMessage(literalMessages.closeResourcecfc01)
+              : i18nIntl.formatMessage(literalMessages.closeResources320ab)}
           </Button>
         )}
         <Button variant="link" onClick={onCancel}>
-          Cancel
+          <FormattedMessage {...literalMessages.cancel77dfd} />
         </Button>
       </ModalFooter>
     </Modal>

@@ -1,5 +1,6 @@
+import { renderWithIntl as render } from '../../../config/renderWithIntl';
 import React from 'react';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import CreatorWizard, { CreatorWizardProps } from './CreatorWizard';
 import { ExtendedQuickstart } from '../../utils/fetchQuickstarts';
 import { NAME_METADATA_NAME } from './steps/common';

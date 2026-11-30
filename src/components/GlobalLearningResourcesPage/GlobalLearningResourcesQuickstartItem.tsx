@@ -1,3 +1,5 @@
+import { literalMessages } from '../../Messages';
+import { useIntl } from 'react-intl';
 import React, { SyntheticEvent, useState } from 'react';
 import { QuickStart } from '@patternfly/quickstarts';
 import {
@@ -38,6 +40,7 @@ interface GlobalLearningResourcesQuickstartItemProps {
 const GlobalLearningResourcesQuickstartItem: React.FC<
   GlobalLearningResourcesQuickstartItemProps
 > = ({ quickStart, purgeCache, quickStartTags, onOpenQuickStart }) => {
+  const i18nIntl = useIntl();
   const chrome = useChrome();
   const openQuickStartInHelpPanel = useOpenQuickStartInHelpPanel();
   const [isBookmarked, setIsBookmarked] = useState(
@@ -119,8 +122,12 @@ const GlobalLearningResourcesQuickstartItem: React.FC<
             variant="plain"
             aria-label={
               quickStart.metadata.favorite
-                ? 'Unbookmark learning resource'
-                : 'Bookmark learning resource'
+                ? i18nIntl.formatMessage(
+                    literalMessages.unbookmarkLearningResourcebab7f
+                  )
+                : i18nIntl.formatMessage(
+                    literalMessages.bookmarkLearningResource1c299
+                  )
             }
           />
         </CardTitle>

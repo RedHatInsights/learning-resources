@@ -1,3 +1,5 @@
+import { literalMessages } from '../../Messages';
+import { useIntl } from 'react-intl';
 import { Tab, TabTitleText, Tabs } from '@patternfly/react-core';
 import React, {
   ReactNode,
@@ -92,6 +94,7 @@ const filterTabsByFeatureFlags = (
 
 const HelpPanelCustomTabs = React.forwardRef<HelpPanelCustomTabsRef>(
   (_, ref) => {
+    const i18nIntl = useIntl();
     const vaFlag = useFlag('platform.chrome.help-panel_chatbot');
     const vaEnvFlag = useFlag('platform.va.environment.enabled');
     const flags = useFlags();
@@ -198,7 +201,9 @@ const HelpPanelCustomTabs = React.forwardRef<HelpPanelCustomTabsRef>(
                   data-ouia-component-id={`help-panel-tab-${tab.id}`}
                   aria-label={
                     tab.tabType === TabType.va
-                      ? 'Virtual Assistant'
+                      ? i18nIntl.formatMessage(
+                          literalMessages.virtualAssistant5d9e3
+                        )
                       : (tabTitle as string)
                   }
                 >

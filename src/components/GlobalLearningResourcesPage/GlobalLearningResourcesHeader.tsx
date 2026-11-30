@@ -1,3 +1,5 @@
+import { literalMessages } from '../../Messages';
+import { FormattedMessage, useIntl } from 'react-intl';
 import React from 'react';
 import './GlobalLearningResourcesHeader.scss';
 import {
@@ -9,6 +11,7 @@ import {
 } from '@patternfly/react-core';
 
 export const GlobalLearningResourcesHeader = () => {
+  const i18nIntl = useIntl();
   return (
     <div className="lr-c-global-learning-resources-page__header">
       <img
@@ -16,7 +19,7 @@ export const GlobalLearningResourcesHeader = () => {
         width="48px"
         height="48px"
         src="/apps/frontend-assets/technology-icons/learning-resources.svg"
-        alt="Learning resources icon"
+        alt={i18nIntl.formatMessage(literalMessages.learningResourcesIcon79ddc)}
       />
       <Divider
         className="pf-v6-u-pt-md pf-v6-u-pb-md"
@@ -30,40 +33,50 @@ export const GlobalLearningResourcesHeader = () => {
       <Stack className="pf-v6-u-m-lg">
         <StackItem>
           <Content component={ContentVariants.h1}>
-            All learning resources
+            <FormattedMessage {...literalMessages.allLearningResources12781} />
           </Content>
         </StackItem>
         <StackItem>
           <Content component={ContentVariants.p}>
-            See learning resources for services and features across the Hybrid
-            Cloud Console. Find additional resources on{' '}
-            <Content
-              component={ContentVariants.a}
-              href="https://developers.redhat.com/learn"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              developers.redhat.com
-            </Content>
-            ,{' '}
-            <Content
-              component={ContentVariants.a}
-              href="https://cloud.redhat.com/learn"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              cloud.redhat.com
-            </Content>
-            , and on{' '}
-            <Content
-              component={ContentVariants.a}
-              href="https://www.redhat.com/en/resources"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              redhat.com
-            </Content>
-            .
+            <FormattedMessage
+              {...literalMessages.seeLearningResourcesForServicesAndFeaturesAcrossff10a}
+              values={{
+                element1: (
+                  <Content
+                    component={ContentVariants.a}
+                    href="https://developers.redhat.com/learn"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <FormattedMessage
+                      {...literalMessages.developersRedhatCom2f587}
+                    />
+                  </Content>
+                ),
+                element2: (
+                  <Content
+                    component={ContentVariants.a}
+                    href="https://cloud.redhat.com/learn"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <FormattedMessage
+                      {...literalMessages.cloudRedhatComb79b8}
+                    />
+                  </Content>
+                ),
+                element3: (
+                  <Content
+                    component={ContentVariants.a}
+                    href="https://www.redhat.com/en/resources"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <FormattedMessage {...literalMessages.redhatCombd241} />
+                  </Content>
+                ),
+              }}
+            />
           </Content>
         </StackItem>
       </Stack>

@@ -1,3 +1,4 @@
+import { literalMessages } from '../../../Messages';
 import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import {
   Button,
@@ -470,7 +471,9 @@ const APIPanelContent: React.FC<{
               {!isHomePage && (
                 <ToggleGroup
                   isCompact
-                  aria-label="Filter by scope"
+                  aria-label={intl.formatMessage(
+                    literalMessages.filterByScope4004a
+                  )}
                   data-ouia-component-id="help-panel-api-scope-toggle"
                 >
                   <ToggleGroupItem
@@ -504,7 +507,9 @@ const APIPanelContent: React.FC<{
           data-ouia-component-id="help-panel-api-resources-list"
         >
           {paginatedResources.length > 0 ? (
-            <DataList aria-label="API resources">
+            <DataList
+              aria-label={intl.formatMessage(literalMessages.apiResources51f29)}
+            >
               {paginatedResources.map((resource) => (
                 <DataListItem key={resource.displayName}>
                   <DataListItemRow>

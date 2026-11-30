@@ -1,3 +1,4 @@
+import { literalMessages } from '../../../../Messages';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Button,
@@ -672,7 +673,9 @@ const SearchPanel = ({
                     <Button
                       variant="link"
                       onClick={handleClearSearchHistory}
-                      aria-label="Clear search history"
+                      aria-label={intl.formatMessage(
+                        literalMessages.clearSearchHistory99a73
+                      )}
                     >
                       {intl.formatMessage(messages.clearSearchHistoryText)}
                     </Button>
@@ -681,7 +684,12 @@ const SearchPanel = ({
               </StackItem>
               <StackItem>
                 {recentQueries.length > 0 ? (
-                  <DataList aria-label="Recent search queries" isCompact>
+                  <DataList
+                    aria-label={intl.formatMessage(
+                      literalMessages.recentSearchQueriesf296b
+                    )}
+                    isCompact
+                  >
                     {recentQueries.map((queryObj, index) => (
                       <DataListItem key={`${queryObj.query}-${index}`}>
                         <DataListItemRow>
@@ -790,7 +798,12 @@ const SearchPanel = ({
             </StackItem>
             <StackItem>
               {computedRecommendedContent.length > 0 ? (
-                <DataList aria-label="Recommended content" isCompact>
+                <DataList
+                  aria-label={intl.formatMessage(
+                    literalMessages.recommendedContent489fd
+                  )}
+                  isCompact
+                >
                   {computedRecommendedContent.map((content) => (
                     <DataListItem key={content.id}>
                       <DataListItemRow>

@@ -1,3 +1,5 @@
+import { literalMessages } from '../../../Messages';
+import { FormattedMessage, useIntl } from 'react-intl';
 import React, { useMemo, useState } from 'react';
 import { DiffLine, collapseContext, diffLines } from './lineDiff';
 
@@ -32,6 +34,7 @@ const UnifiedDiff: React.FC<{ before: string; after: string }> = ({
   before,
   after,
 }) => {
+  const i18nIntl = useIntl();
   const rows = useMemo(
     () => collapseContext(diffLines(before, after)),
     [before, after]
@@ -44,9 +47,14 @@ const UnifiedDiff: React.FC<{ before: string; after: string }> = ({
   return (
     <div className="lr-c-unified-diff">
       {unchanged && (
-        <p className="lr-c-unified-diff__empty">No line changes.</p>
+        <p className="lr-c-unified-diff__empty">
+          <FormattedMessage {...literalMessages.noLineChangese52e3} />
+        </p>
       )}
-      <div role="table" aria-label="Line changes">
+      <div
+        role="table"
+        aria-label={i18nIntl.formatMessage(literalMessages.lineChanges66f42)}
+      >
         <div role="rowgroup">
           {rows.map((row) => {
             if (row.kind === 'line') {
@@ -75,9 +83,14 @@ const UnifiedDiff: React.FC<{ before: string; after: string }> = ({
                       setExpanded((prev) => new Set(prev).add(row.id))
                     }
                   >
-                    Show {row.lines.length} unchanged lines (
-                    {row.lines[0].number}–
-                    {row.lines[row.lines.length - 1].number})
+                    <FormattedMessage
+                      {...literalMessages.showUnchangedLines2dd42}
+                      values={{
+                        value1: row.lines.length,
+                        value2: row.lines[0].number,
+                        value3: row.lines[row.lines.length - 1].number,
+                      }}
+                    />
                   </button>
                 </span>
               </div>

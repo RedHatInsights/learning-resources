@@ -1,3 +1,5 @@
+import { literalMessages } from '../../Messages';
+import { FormattedMessage, useIntl } from 'react-intl';
 import React from 'react';
 import {
   Button,
@@ -15,6 +17,7 @@ import { useNavigate } from 'react-router-dom';
 import { useFlag } from '@unleash/proxy-client-react';
 
 const LearningResourcesEmptyState: React.FunctionComponent = () => {
+  const i18nIntl = useIntl();
   const navigate = useNavigate();
   const enableGlobalLearningResourcesPage = useFlag(
     'platform.learning-resources.global-learning-resources'
@@ -22,7 +25,9 @@ const LearningResourcesEmptyState: React.FunctionComponent = () => {
   return (
     <EmptyState
       variant={EmptyStateVariant.lg}
-      title="No bookmarked learning resources"
+      title={i18nIntl.formatMessage(
+        literalMessages.noBookmarkedLearningResources4cfef
+      )}
       headingLevel="h4"
       icon={() => <img src={BookMarkEmptyState}></img>}
       className="pf-v6-u-py-md"
@@ -30,8 +35,9 @@ const LearningResourcesEmptyState: React.FunctionComponent = () => {
       <EmptyStateBody>
         <Stack>
           <StackItem>
-            Add documentation, quickstarts, learning paths, and more to your
-            bookmarks for easy access in the future.
+            <FormattedMessage
+              {...literalMessages.addDocumentationQuickstartsLearningPathsAndMoreTo12edd}
+            />
           </StackItem>
         </Stack>
       </EmptyStateBody>
@@ -53,7 +59,9 @@ const LearningResourcesEmptyState: React.FunctionComponent = () => {
             );
           }}
         >
-          View all learning resources
+          <FormattedMessage
+            {...literalMessages.viewAllLearningResources53c36}
+          />
         </Button>
       </EmptyStateFooter>
     </EmptyState>

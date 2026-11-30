@@ -1,3 +1,4 @@
+import { literalMessages } from '../../../../Messages';
 import React from 'react';
 import {
   Button,
@@ -73,7 +74,7 @@ const SearchForm: React.FC<SearchFormProps> = ({
         {searchText && (
           <FlexItem>
             <Select
-              role="menu"
+              role={intl.formatMessage(literalMessages.menu252a2)}
               isOpen={isFilterOpen}
               selected={selectedFilters}
               onSelect={(_event, value) => onFilterSelect(value as string)}

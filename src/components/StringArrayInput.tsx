@@ -1,3 +1,5 @@
+import { literalMessages } from '../Messages';
+import { useIntl } from 'react-intl';
 import React, { useId } from 'react';
 import {
   Button,
@@ -17,6 +19,7 @@ const DEFAULT_VALUE: string[] = [];
 const DEFAULT_LABEL = (index: number) => `Item ${index + 1}`;
 
 const StringArrayInput = (props: UseFieldApiConfig) => {
+  const i18nIntl = useIntl();
   const id = useId();
 
   const { input, ...rest } = useFieldApi(props);
@@ -53,7 +56,7 @@ const StringArrayInput = (props: UseFieldApiConfig) => {
 
   return (
     <FormSection
-      title={rest.label ?? 'Array'}
+      title={rest.label ?? i18nIntl.formatMessage(literalMessages.array10700)}
       id={effectiveId}
       name={input.name}
       className="pf-v6-u-m-0"

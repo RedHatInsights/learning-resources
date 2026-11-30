@@ -1,8 +1,8 @@
+import { renderWithIntl as render } from '../../../../config/renderWithIntl';
 import React, { useReducer } from 'react';
 import {
   act,
   fireEvent,
-  render,
   screen,
   waitFor,
   within,

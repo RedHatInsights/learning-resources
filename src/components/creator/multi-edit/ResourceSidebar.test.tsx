@@ -1,5 +1,6 @@
+import { renderWithIntl as render } from '../../../../config/renderWithIntl';
 import React from 'react';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import ResourceSidebar from './ResourceSidebar';
 import { WorkspaceResource } from './workspace';
 
