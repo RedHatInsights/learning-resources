@@ -9,7 +9,7 @@ on:
 jobs:
   # prerequisite for all jobs, install node modules only once
   install:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -34,7 +34,7 @@ jobs:
           npm install @swc/core
   # cypress component testing
   test-component:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     needs: [install]
     steps:
       - name: Checkout
@@ -75,7 +75,7 @@ jobs:
             browser: chrome
   # storybook testing
   test-storybook:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     needs: [install]
     steps:
       - name: Checkout
