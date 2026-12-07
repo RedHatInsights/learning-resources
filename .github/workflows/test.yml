@@ -68,6 +68,9 @@ jobs:
         run: |
           rm -rf node_modules/@swc
           npm install @swc/core
+      # Cypress < 15.21.2 crashes as soon as it opens the second spec of a run on
+      # Chrome 158 ("* is not a valid URL", thrown from the browser socket handler).
+      # The fix ships in 15.21.2 — keep the cypress dependency at or above it.
       - uses: cypress-io/github-action@v5
         with:
             component: true
