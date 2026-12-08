@@ -30,17 +30,6 @@
   }
 }
 
-// Virtual Assistant tab: make the tab content fill the section. Only this wrapper lacks a
-// height; the VAPanel wrapper and `.virtualAssistant` already use pf-v6-u-h-100.
-.lr-c-help-panel-tab-content:has(.virtualAssistant) {
-  height: 100%;
-  min-height: 0;
-
-  > div {
-    height: 100%;
-  }
-}
-
 .lr-c-help-panel-custom-tabs {
   background-color: var(--pf-t--global--background--color--primary--default);
 }
