@@ -71,7 +71,7 @@
     "@types/react-dom": "^18.3.7",
     "@typescript-eslint/eslint-plugin": "^6.21.0",
     "@typescript-eslint/parser": "^6.21.0",
-    "cypress": "^14.5.4",
+    "cypress": "^15.21.2",
     "eslint": "8.57.1",
     "eslint-plugin-i18next": "^6.1.5",
     "http-server": "^14.1.1",
