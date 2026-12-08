@@ -1,4 +1,5 @@
 import React from 'react';
+import { IntlProvider } from 'react-intl';
 import { FlagProvider, IConfig } from '@unleash/proxy-client-react';
 import CreatorYAMLView from '../../src/components/creator/CreatorYAMLView';
 
@@ -19,7 +20,9 @@ const unleashConfig: IConfig = {
 };
 
 const Wrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <FlagProvider config={unleashConfig}>{children}</FlagProvider>
+  <IntlProvider locale="en" defaultLocale="en">
+    <FlagProvider config={unleashConfig}>{children}</FlagProvider>
+  </IntlProvider>
 );
 
 const setMonacoValue = (value: string) => {
