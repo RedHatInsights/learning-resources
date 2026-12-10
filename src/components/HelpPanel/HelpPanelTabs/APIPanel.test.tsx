@@ -124,7 +124,7 @@ describe('APIPanel', () => {
       {
         bundleLabels: ['insights'],
         frontendName: 'notifications',
-        url: 'https://developers.redhat.com/api-catalog/api/notifications/v2.0',
+        url: 'https://developers.redhat.com/api-catalog/api/notifications/v2',
       },
       {
         bundleLabels: ['insights'],
@@ -147,8 +147,24 @@ describe('APIPanel', () => {
       expect(screen.getByText('Notifications v1')).toBeInTheDocument();
     });
 
-    expect(screen.getByText('Notifications v2.0')).toBeInTheDocument();
-    expect(screen.getByText('Lightwell v0.1')).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Notifications v1' })
+    ).toHaveAttribute(
+      'href',
+      'https://console.redhat.com/docs/api/notifications/v1'
+    );
+    expect(
+      screen.getByRole('link', { name: 'Notifications v2' })
+    ).toHaveAttribute(
+      'href',
+      'https://console.redhat.com/docs/api/notifications/v2'
+    );
+    expect(
+      screen.getByRole('link', { name: 'Lightwell v0.1' })
+    ).toHaveAttribute(
+      'href',
+      'https://console.redhat.com/docs/api/lightwell/v0.1'
+    );
     expect(screen.getByText(/API Documentation \(3\)/i)).toBeInTheDocument();
   });
 
@@ -201,6 +217,35 @@ describe('APIPanel', () => {
     await waitFor(() =>
       expect(screen.getAllByText('Inventory v1')).toHaveLength(2)
     );
+    expect(screen.getByText(/API Documentation \(2\)/i)).toBeInTheDocument();
+  });
+
+  it('uses a readable frontend name for unrecognized URLs while grouping by URL', async () => {
+    const url = 'https://developers.redhat.com/api-catalog/provisioning';
+    mockFetchBundleInfo.mockResolvedValue([
+      { frontendName: 'Provisioning API', url, bundleLabels: ['insights'] },
+      { frontendName: 'Provisioning API', url, bundleLabels: ['openshift'] },
+      {
+        frontendName: 'Provisioning API',
+        url: `${url}-other`,
+        bundleLabels: ['ansible'],
+      },
+    ]);
+    mockFetchBundles.mockResolvedValue([]);
+    render(
+      <IntlProvider locale="en" defaultLocale="en">
+        <APIPanel setNewActionTitle={mockSetNewActionTitle} />
+      </IntlProvider>
+    );
+    const links = await screen.findAllByRole('link', { name: 'Provisioning' });
+    expect(links).toHaveLength(2);
+    expect(links[0]).toHaveAttribute(
+      'href',
+      'https://console.redhat.com/docs/api'
+    );
+    const row = links[0].closest('li') as HTMLElement;
+    expect(within(row).getByText('RHEL')).toBeInTheDocument();
+    expect(within(row).getByText('OpenShift')).toBeInTheDocument();
     expect(screen.getByText(/API Documentation \(2\)/i)).toBeInTheDocument();
   });
 
@@ -385,11 +430,11 @@ describe('APIPanel search', () => {
     const complianceLink = screen.getByRole('link', { name: 'Compliance v1' });
     expect(inventoryLink).toHaveAttribute(
       'href',
-      'https://console.redhat.com/docs/api/inventory'
+      'https://console.redhat.com/docs/api/inventory/v1'
     );
     expect(complianceLink).toHaveAttribute(
       'href',
-      'https://console.redhat.com/docs/api/compliance_v1'
+      'https://console.redhat.com/docs/api/compliance/v1'
     );
     const inventoryRow = inventoryLink.closest('li') as HTMLElement;
     const complianceRow = complianceLink.closest('li') as HTMLElement;
@@ -661,33 +706,36 @@ describe('getConsoleBaseUrl', () => {
 
 describe('convertToConsoleDocsUrl', () => {
   it.each([
-    ['inventory/v1', 'inventory'],
-    ['compliance/v1', 'compliance_v1'],
-    ['compliance/v2', 'compliance_v2'],
-    ['rhsm-subscriptions/v1', 'rhsm-subscriptions-v1'],
-    ['rhsm-subscriptions/v2', 'rhsm-subscriptions-v2'],
-    ['lightwell/v0.1', 'lightwell'],
-    ['insights/v1', 'insights-advisor'],
-    ['content-sources/v1', 'repositories'],
-    ['export/v1', 'export-service'],
-    ['ingress/v1', 'payload_ingress'],
-    ['notifications/v2.0', 'notifications'],
-  ])('maps %s to docs ID %s', (spec, id) => {
+    'inventory/v1',
+    'compliance/v1',
+    'compliance/v2',
+    'rhsm-subscriptions/v1',
+    'rhsm-subscriptions/v2',
+    'lightwell/v0.1',
+    'insights/v1',
+    'content-sources/v1',
+    'export/v1',
+    'ingress/v1',
+    'notifications/v1',
+    'notifications/v2',
+    'notifications/v2.0',
+    'advisor',
+  ])('maps %s to the Console service and version', (spec) => {
     expect(
       convertToConsoleDocsUrl(
         `https://console.redhat.com/api/${spec}/openapi.json`,
         'stage'
       )
-    ).toBe(`https://console.stage.redhat.com/docs/api/${id}`);
+    ).toBe(`https://console.stage.redhat.com/docs/api/${spec}`);
   });
 
-  it('uses the catalog when a URL or versioned docs ID cannot be resolved', () => {
+  it('uses the catalog when a URL cannot be resolved', () => {
     expect(convertToConsoleDocsUrl('invalid', 'prod')).toBe(
       'https://console.redhat.com/docs/api'
     );
     expect(
       convertToConsoleDocsUrl(
-        'https://console.redhat.com/api/compliance/v3/openapi.json',
+        'https://developers.redhat.com/api-catalog/provisioning',
         'prod'
       )
     ).toBe('https://console.redhat.com/docs/api');

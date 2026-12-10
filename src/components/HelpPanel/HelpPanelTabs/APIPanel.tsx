@@ -164,27 +164,8 @@ export const convertToConsoleDocsUrl = (
   const api = parseApiUrl(url);
   if (!api) return `${baseUrl}/docs/api`;
 
-  const name = api.name.toLowerCase();
-  // These IDs are defined by api-documentation-frontend, not by the spec URL.
-  const aliases: Record<string, string> = {
-    insights: 'insights-advisor',
-    'content-sources': 'repositories',
-    export: 'export-service',
-    ingress: 'payload_ingress',
-  };
-  let id = aliases[name] ?? name;
-  if (['compliance', 'insights-results-aggregator'].includes(name)) {
-    if (!api.version || !['v1', 'v2'].includes(api.version.toLowerCase())) {
-      return `${baseUrl}/docs/api`;
-    }
-    id = `${name}_${api.version.toLowerCase()}`;
-  } else if (name === 'rhsm-subscriptions') {
-    if (!api.version || !['v1', 'v2'].includes(api.version.toLowerCase())) {
-      return `${baseUrl}/docs/api`;
-    }
-    id = `${name}-${api.version.toLowerCase()}`;
-  }
-  return `${baseUrl}/docs/api/${id}`;
+  const version = api.version ? `/${api.version.toLowerCase()}` : '';
+  return `${baseUrl}/docs/api/${api.name.toLowerCase()}${version}`;
 };
 
 const useDebounce = (value: string, delay: number) => {
@@ -224,7 +205,7 @@ const mapBundleInfoWithTitles = async (): Promise<APIDoc[]> => {
       });
 
       const api = parseApiUrl(bundleInfo.url);
-      const name = api?.name ?? bundleInfo.url;
+      const name = api?.name ?? bundleInfo.frontendName;
       return {
         name,
         displayName: formatApiDisplayName(name, api?.version),

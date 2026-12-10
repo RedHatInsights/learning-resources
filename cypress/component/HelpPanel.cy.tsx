@@ -194,7 +194,7 @@ describe('HelpPanel', () => {
         {
           bundleLabels: ['rhel', 'ansible'],
           frontendName: 'Provisioning API',
-          url: 'https://developers.redhat.com/api-catalog/api/provisioning/v1',
+          url: 'https://developers.redhat.com/api-catalog/provisioning',
         },
         {
           bundleLabels: ['openshift'],
@@ -244,10 +244,10 @@ describe('HelpPanel', () => {
       cy.contains(getMessageText('apiDocumentationCountLabel'), { timeout: 10000 }).should('be.visible');
 
       cy.contains(`${getMessageText('apiDocumentationCountLabel')} (3)`, { timeout: 10000 }).should('be.visible');
-      // Names and links come from each spec URL, not the frontend owner.
-      cy.contains('a', 'Provisioning v1').should('have.attr', 'href', 'https://console.stage.redhat.com/docs/api/provisioning');
-      cy.contains('a', 'Cost-Management v1').should('have.attr', 'href', 'https://console.stage.redhat.com/docs/api/cost-management');
-      cy.contains('a', 'User-Access v1').should('have.attr', 'href', 'https://console.stage.redhat.com/docs/api/user-access');
+      // Unrecognized URLs use the frontend name and link to the catalog.
+      cy.contains('a', 'Provisioning').should('have.attr', 'href', 'https://console.stage.redhat.com/docs/api');
+      cy.contains('a', 'Cost-Management v1').should('have.attr', 'href', 'https://console.stage.redhat.com/docs/api/cost-management/v1');
+      cy.contains('a', 'User-Access v1').should('have.attr', 'href', 'https://console.stage.redhat.com/docs/api/user-access/v1');
 
       cy.contains('RHEL').should('be.visible');
       cy.contains('Ansible').should('be.visible');
