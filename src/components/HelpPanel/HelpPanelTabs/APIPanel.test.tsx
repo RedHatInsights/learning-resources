@@ -5,6 +5,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
 import APIPanel, {
@@ -21,13 +22,23 @@ jest.mock('../../../utils/fetchBundleInfoAPI');
 
 // Mock useOramaSearch hook
 const mockQuery = jest.fn().mockResolvedValue([]);
-const mockUseOramaSearch = jest.fn(() => ({
+type SearchDoc = {
+  name: string;
+  displayName: string;
+  services: string[];
+  url: string;
+};
+const mockUseOramaSearch = jest.fn<
+  { query: typeof mockQuery; isReady: boolean },
+  [SearchDoc[], unknown]
+>(() => ({
   query: mockQuery,
   isReady: true,
 }));
 jest.mock('chrome/search/useOramaSearch', () => ({
   __esModule: true,
-  default: () => mockUseOramaSearch(),
+  default: (docs: SearchDoc[], schema: unknown) =>
+    mockUseOramaSearch(docs, schema),
 }));
 
 // Mock useChrome hook
@@ -115,6 +126,11 @@ describe('APIPanel', () => {
         frontendName: 'notifications',
         url: 'https://developers.redhat.com/api-catalog/api/notifications/v2.0',
       },
+      {
+        bundleLabels: ['insights'],
+        frontendName: 'landing',
+        url: 'https://console.redhat.com/api/lightwell/v0.1/openapi.json',
+      },
     ]);
 
     mockFetchBundles.mockResolvedValue([
@@ -132,7 +148,8 @@ describe('APIPanel', () => {
     });
 
     expect(screen.getByText('Notifications v2.0')).toBeInTheDocument();
-    expect(screen.getByText(/API Documentation \(2\)/i)).toBeInTheDocument();
+    expect(screen.getByText('Lightwell v0.1')).toBeInTheDocument();
+    expect(screen.getByText(/API Documentation \(3\)/i)).toBeInTheDocument();
   });
 
   it('handles APIs without version numbers', async () => {
@@ -160,6 +177,31 @@ describe('APIPanel', () => {
 
     // Should not have a version suffix
     expect(screen.queryByText(/Advisor v/)).not.toBeInTheDocument();
+  });
+
+  it('keeps different spec URLs even when their display names match', async () => {
+    mockFetchBundleInfo.mockResolvedValue([
+      {
+        frontendName: 'landing',
+        bundleLabels: ['insights'],
+        url: 'https://console.redhat.com/api/inventory/v1/openapi.json',
+      },
+      {
+        frontendName: 'landing',
+        bundleLabels: ['openshift'],
+        url: 'https://console.stage.redhat.com/api/inventory/v1/openapi.json',
+      },
+    ]);
+    mockFetchBundles.mockResolvedValue([]);
+    render(
+      <IntlProvider locale="en" defaultLocale="en">
+        <APIPanel setNewActionTitle={mockSetNewActionTitle} />
+      </IntlProvider>
+    );
+    await waitFor(() =>
+      expect(screen.getAllByText('Inventory v1')).toHaveLength(2)
+    );
+    expect(screen.getByText(/API Documentation \(2\)/i)).toBeInTheDocument();
   });
 
   it('handles acronyms correctly', async () => {
@@ -236,7 +278,7 @@ describe('APIPanel', () => {
       {
         bundleLabels: ['insights'],
         frontendName: 'user_access api',
-        url: 'https://developers.redhat.com/api-catalog/api/user-access/v2',
+        url: 'https://developers.redhat.com/api-catalog/api/user_access/v2',
       },
       {
         bundleLabels: ['insights'],
@@ -297,6 +339,7 @@ describe('APIPanel search', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     jest.useFakeTimers();
+    mockQuery.mockReset();
     mockQuery.mockResolvedValue([]);
     mockFetchBundleInfo.mockResolvedValue(sampleBundleInfo);
     mockFetchBundles.mockResolvedValue(sampleBundles);
@@ -304,6 +347,71 @@ describe('APIPanel search', () => {
 
   afterEach(() => {
     jest.useRealTimers();
+  });
+
+  it('indexes distinct services owned by one frontend and merges only identical URLs', async () => {
+    const inventory =
+      'https://console.redhat.com/api/inventory/v1/openapi.json';
+    const compliance =
+      'https://console.redhat.com/api/compliance/v1/openapi.json';
+    mockFetchBundleInfo.mockResolvedValue([
+      { frontendName: 'landing', url: inventory, bundleLabels: ['insights'] },
+      { frontendName: 'landing', url: compliance, bundleLabels: ['openshift'] },
+      {
+        frontendName: 'other-owner',
+        url: inventory,
+        bundleLabels: ['ansible', 'insights'],
+      },
+    ]);
+    mockFetchBundles.mockResolvedValue([
+      ...sampleBundles,
+      { id: 'ansible', title: 'Ansible', navItems: [] },
+    ]);
+    mockQuery.mockImplementation(async (term: string) => {
+      const calls = mockUseOramaSearch.mock.calls;
+      const docs = calls[calls.length - 1][0];
+      return docs
+        .filter((doc) => doc.name.includes(term.toLowerCase()))
+        .map((document) => ({ document }));
+    });
+    render(
+      <IntlProvider locale="en" defaultLocale="en">
+        <APIPanel setNewActionTitle={mockSetNewActionTitle} />
+      </IntlProvider>
+    );
+    const inventoryLink = await screen.findByRole('link', {
+      name: 'Inventory v1',
+    });
+    const complianceLink = screen.getByRole('link', { name: 'Compliance v1' });
+    expect(inventoryLink).toHaveAttribute(
+      'href',
+      'https://console.redhat.com/docs/api/inventory'
+    );
+    expect(complianceLink).toHaveAttribute(
+      'href',
+      'https://console.redhat.com/docs/api/compliance_v1'
+    );
+    const inventoryRow = inventoryLink.closest('li') as HTMLElement;
+    const complianceRow = complianceLink.closest('li') as HTMLElement;
+    expect(within(inventoryRow).getByText('RHEL')).toBeInTheDocument();
+    expect(within(inventoryRow).getByText('Ansible')).toBeInTheDocument();
+    expect(within(complianceRow).getByText('OpenShift')).toBeInTheDocument();
+    expect(within(complianceRow).queryByText('RHEL')).not.toBeInTheDocument();
+    expect(screen.getByText(/API Documentation \(2\)/i)).toBeInTheDocument();
+
+    const input = screen.getByPlaceholderText('Search API documentation');
+    for (const term of ['inventory', 'compliance']) {
+      fireEvent.change(input, { target: { value: term } });
+      act(() => jest.advanceTimersByTime(500));
+      await waitFor(() => {
+        expect(
+          screen.getByText(/API Documentation \(1\)/i)
+        ).toBeInTheDocument();
+        expect(
+          screen.getByRole('link', { name: new RegExp(`^${term} v1$`, 'i') })
+        ).toBeInTheDocument();
+      });
+    }
   });
 
   it('renders search input', async () => {
@@ -552,87 +660,36 @@ describe('getConsoleBaseUrl', () => {
 });
 
 describe('convertToConsoleDocsUrl', () => {
-  it('converts API name and version to console docs URL (production)', () => {
-    const result = convertToConsoleDocsUrl(
-      'notifications',
-      'https://developers.redhat.com/api-catalog/api/notifications/v2.0',
-      'prod'
-    );
-
-    expect(result).toBe('https://console.redhat.com/docs/api/notifications/v2');
+  it.each([
+    ['inventory/v1', 'inventory'],
+    ['compliance/v1', 'compliance_v1'],
+    ['compliance/v2', 'compliance_v2'],
+    ['rhsm-subscriptions/v1', 'rhsm-subscriptions-v1'],
+    ['rhsm-subscriptions/v2', 'rhsm-subscriptions-v2'],
+    ['lightwell/v0.1', 'lightwell'],
+    ['insights/v1', 'insights-advisor'],
+    ['content-sources/v1', 'repositories'],
+    ['export/v1', 'export-service'],
+    ['ingress/v1', 'payload_ingress'],
+    ['notifications/v2.0', 'notifications'],
+  ])('maps %s to docs ID %s', (spec, id) => {
+    expect(
+      convertToConsoleDocsUrl(
+        `https://console.redhat.com/api/${spec}/openapi.json`,
+        'stage'
+      )
+    ).toBe(`https://console.stage.redhat.com/docs/api/${id}`);
   });
 
-  it('converts API name and version to console docs URL (stage)', () => {
-    const result = convertToConsoleDocsUrl(
-      'notifications',
-      'https://developers.redhat.com/api-catalog/api/notifications/v2.0',
-      'stage'
+  it('uses the catalog when a URL or versioned docs ID cannot be resolved', () => {
+    expect(convertToConsoleDocsUrl('invalid', 'prod')).toBe(
+      'https://console.redhat.com/docs/api'
     );
-
-    expect(result).toBe(
-      'https://console.stage.redhat.com/docs/api/notifications/v2'
-    );
-  });
-
-  it('strips API suffix from name', () => {
-    const result = convertToConsoleDocsUrl(
-      'notifications api',
-      'https://developers.redhat.com/api-catalog/api/notifications/v1',
-      'prod'
-    );
-
-    expect(result).toBe('https://console.redhat.com/docs/api/notifications/v1');
-  });
-
-  it('handles APIs without version numbers', () => {
-    const result = convertToConsoleDocsUrl(
-      'advisor api',
-      'https://developers.redhat.com/api-catalog/api/advisor',
-      'prod'
-    );
-
-    expect(result).toBe('https://console.redhat.com/docs/api/advisor');
-  });
-
-  it('extracts only major version from v1.0', () => {
-    const result = convertToConsoleDocsUrl(
-      'notifications',
-      'https://developers.redhat.com/api-catalog/api/notifications/v1.0',
-      'prod'
-    );
-
-    expect(result).toBe('https://console.redhat.com/docs/api/notifications/v1');
-  });
-
-  it('extracts major version from v3.1.0', () => {
-    const result = convertToConsoleDocsUrl(
-      'sources',
-      'https://developers.redhat.com/api-catalog/api/sources/v3.1.0',
-      'prod'
-    );
-
-    expect(result).toBe('https://console.redhat.com/docs/api/sources/v3');
-  });
-
-  it('lowercases API name', () => {
-    const result = convertToConsoleDocsUrl(
-      'RBAC',
-      'https://developers.redhat.com/api-catalog/api/rbac/v1',
-      'prod'
-    );
-
-    expect(result).toBe('https://console.redhat.com/docs/api/rbac/v1');
-  });
-
-  it('handles frhStage environment correctly', () => {
-    const result = convertToConsoleDocsUrl(
-      'notifications',
-      'https://developers.redhat.com/api-catalog/api/notifications/v2.0',
-      'frhStage'
-    );
-
-    expect(result).toBe(
-      'https://console.stage.redhat.com/docs/api/notifications/v2'
-    );
+    expect(
+      convertToConsoleDocsUrl(
+        'https://console.redhat.com/api/compliance/v3/openapi.json',
+        'prod'
+      )
+    ).toBe('https://console.redhat.com/docs/api');
   });
 });
