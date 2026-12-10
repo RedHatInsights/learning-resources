@@ -1,3 +1,5 @@
+import { literalMessages } from '../../Messages';
+import { useIntl } from 'react-intl';
 import React, { useMemo } from 'react';
 import useFieldApi, {
   UseFieldApiConfig,
@@ -28,6 +30,7 @@ const TagsSelector = ({
   isRequired,
   ...props
 }: UseFieldApiConfig & { filterData: FilterData; label: string }) => {
+  const i18nIntl = useIntl();
   const [isOpen, setIsOpen] = React.useState(false);
   const onToggleClick = () => {
     input.onBlur();
@@ -80,7 +83,9 @@ const TagsSelector = ({
         } as React.CSSProperties
       }
     >
-      {selected > 0 ? `Selected: ${selected}` : 'Select tags'}
+      {selected > 0
+        ? `Selected: ${selected}`
+        : i18nIntl.formatMessage(literalMessages.selectTagsc3cd7)}
     </MenuToggle>
   );
   return (

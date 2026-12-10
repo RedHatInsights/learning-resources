@@ -1,3 +1,5 @@
+import { literalMessages } from '../../../Messages';
+import { FormattedMessage } from 'react-intl';
 import { ItemKind, ItemMeta, isItemKind, metaForKind } from '../meta';
 import { RESOURCE_NAME_PATTERN } from '../validateResource';
 import {
@@ -140,7 +142,11 @@ export function makeDetailsStep({
       component: 'lr-number-input',
       name: NAME_DURATION,
       label: 'Duration',
-      unit: <span className="pf-v6-u-text-nowrap">minutes</span>,
+      unit: (
+        <span className="pf-v6-u-text-nowrap">
+          <FormattedMessage {...literalMessages.minutesbe2e2} />
+        </span>
+      ),
       dataType: dataTypes.NUMBER,
       initialValue: 0,
       minValue: 0,

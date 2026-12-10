@@ -1,3 +1,5 @@
+import { literalMessages } from '../../Messages';
+import { useIntl } from 'react-intl';
 import React from 'react';
 import {
   Button,
@@ -43,6 +45,7 @@ interface GlobalLearningResourcesFiltersProps {
 const GlobalLearningResourcesFilters: React.FC<
   GlobalLearningResourcesFiltersProps
 > = ({ loader, loaderOptions, setLoaderOptions, sortOrder, setSortOrder }) => {
+  const i18nIntl = useIntl();
   const chrome = useChrome();
 
   const [filters] = loader(chrome.auth.getUser);
@@ -75,7 +78,9 @@ const GlobalLearningResourcesFilters: React.FC<
                 className="lr-c-global-learning-resources-page__filters--input"
                 icon={<FilterIcon />}
                 value={loaderOptions['display-name']}
-                placeholder="Find by name ..."
+                placeholder={i18nIntl.formatMessage(
+                  literalMessages.findByName7158e
+                )}
                 onChange={handleInputChange}
               />
             </TextInputGroup>

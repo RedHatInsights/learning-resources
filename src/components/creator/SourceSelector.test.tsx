@@ -1,11 +1,6 @@
+import { renderWithIntl as render } from '../../../config/renderWithIntl';
 import React from 'react';
-import {
-  act,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { FormRenderer, FormSpy } from '@data-driven-forms/react-form-renderer';
 import SourceSelector from './SourceSelector';
 import { CreatorWizardContext, ResumePR } from './context';

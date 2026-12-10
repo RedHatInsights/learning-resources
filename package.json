@@ -26,7 +26,9 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "test-storybook": "test-storybook",
-    "test-storybook:ci": "test-storybook --ci"
+    "test-storybook:ci": "test-storybook --ci",
+    "translations:extract": "formatjs extract 'src/**/*.{js,jsx,ts,tsx}' --ignore '**/*.test.*' --ignore '**/*.stories.*' --ignore '**/user-journeys/**' --ignore '**/*.d.ts' --out-file locales/translation-template.json",
+    "lint:translations": "npm run translations:extract && git diff --exit-code -- locales/translation-template.json"
   },
   "dependencies": {
     "@data-driven-forms/pf4-component-mapper": "^4.1.4",
@@ -53,6 +55,7 @@
     "yaml": "^2.8.1"
   },
   "devDependencies": {
+    "@formatjs/cli": "6.7.4",
     "@playwright/test": "1.59.0",
     "@redhat-cloud-services/eslint-config-redhat-cloud-services": "^2.0.12",
     "@redhat-cloud-services/frontend-components-config": "^6.8.3",
@@ -70,6 +73,7 @@
     "@typescript-eslint/parser": "^6.21.0",
     "cypress": "^15.21.2",
     "eslint": "8.57.1",
+    "eslint-plugin-i18next": "^6.1.5",
     "http-server": "^14.1.1",
     "identity-obj-proxy": "3.0.0",
     "jest": "29.7.0",

@@ -1,3 +1,4 @@
+import { literalMessages } from '../../../Messages';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Button,
@@ -274,7 +275,11 @@ const KBPanel = ({
           data-ouia-component-id="help-panel-kb-articles-list"
         >
           {filteredArticles.length > 0 ? (
-            <DataList aria-label="Knowledgebase articles">
+            <DataList
+              aria-label={intl.formatMessage(
+                literalMessages.knowledgebaseArticles7980e
+              )}
+            >
               {paginatedArticles.map((article) => (
                 <DataListItem key={article.id}>
                   <DataListItemRow>

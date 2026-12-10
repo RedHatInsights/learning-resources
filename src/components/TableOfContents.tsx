@@ -1,3 +1,5 @@
+import { literalMessages } from '../Messages';
+import { useIntl } from 'react-intl';
 import { JumpLinks, JumpLinksItem } from '@patternfly/react-core';
 import * as React from 'react';
 
@@ -7,6 +9,7 @@ const TableOfContents: React.FC<{
   defaultActive: string;
   linkItems: { id: string; label: React.ReactNode }[];
 }> = ({ defaultActive, linkItems }) => {
+  const i18nIntl = useIntl();
   const tocRef = React.useRef<HTMLDivElement>(null);
   const [activeItem, setActive] = React.useState<string>(defaultActive);
   const isClickingRef = React.useRef(false);
@@ -136,7 +139,10 @@ const TableOfContents: React.FC<{
 
   return (
     <div ref={tocRef}>
-      <JumpLinks isVertical label="Jump to section">
+      <JumpLinks
+        isVertical
+        label={i18nIntl.formatMessage(literalMessages.jumpToSection15c71)}
+      >
         {linkItems.map(({ id, label }) => (
           <JumpLinksItem
             key={id}

@@ -1,3 +1,5 @@
+import { literalMessages } from './Messages';
+import { FormattedMessage, useIntl } from 'react-intl';
 import React, {
   Dispatch,
   Suspense,
@@ -81,6 +83,7 @@ const CreatorInternal = ({
   workspace: WorkspaceState;
   dispatchWorkspace: Dispatch<WorkspaceAction>;
 }) => {
+  const i18nIntl = useIntl();
   const { data: filterData } = filterLoader();
   const showGitService = useFlag(
     'platform.learning-resources.quickstarts.git-service'
@@ -284,24 +287,41 @@ const CreatorInternal = ({
     <PageGroup>
       <PageSection hasBodyWrapper={false} className="rc-header">
         <Title headingLevel="h1" size="2xl">
-          {isMulti ? 'Edit learning resources' : 'Add new learning resource'}
+          {isMulti
+            ? i18nIntl.formatMessage(literalMessages.editLearningResourcese4fc3)
+            : i18nIntl.formatMessage(
+                literalMessages.addNewLearningResourceb22f1
+              )}
         </Title>
 
         <p>
-          Add cards to the learning resources spaces within console.redhat.com.{' '}
-          <a
-            href="https://docs.google.com/presentation/d/1FiwBc_VuCxvobv80suXww0eKEs381MgR1WK6q7_DynY/edit#slide=id.g1b95fa54a9f_0_801"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Learn more about Hybrid Cloud Console Learning Resources.
-          </a>
+          <FormattedMessage
+            {...literalMessages.addCardsToTheLearningResourcesSpacesWithin1d515}
+            values={{
+              element1: (
+                <a
+                  href="https://docs.google.com/presentation/d/1FiwBc_VuCxvobv80suXww0eKEs381MgR1WK6q7_DynY/edit#slide=id.g1b95fa54a9f_0_801"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <FormattedMessage
+                    {...literalMessages.learnMoreAboutHybridCloudConsoleLearningResourcesbde51}
+                  />
+                </a>
+              ),
+            }}
+          />
         </p>
 
         {showMultiEdit && (
-          <ToggleGroup aria-label="Creator mode" className="pf-v6-u-mt-md">
+          <ToggleGroup
+            aria-label={i18nIntl.formatMessage(
+              literalMessages.creatorModea9284
+            )}
+            className="pf-v6-u-mt-md"
+          >
             <ToggleGroupItem
-              text="Single resource"
+              text={i18nIntl.formatMessage(literalMessages.singleResource0a2b4)}
               buttonId="creator-mode-single"
               isSelected={mode === 'single'}
               onChange={() => setMode('single')}
@@ -309,15 +329,21 @@ const CreatorInternal = ({
             <ToggleGroupItem
               text={
                 <>
-                  Edit multiple resources
-                  {unsavedInMulti > 0 && (
-                    <Badge
-                      className="pf-v6-u-ml-sm"
-                      screenReaderText="unsaved resources"
-                    >
-                      {unsavedInMulti}
-                    </Badge>
-                  )}
+                  <FormattedMessage
+                    {...literalMessages.editMultipleResources8dfb5}
+                    values={{
+                      value1: unsavedInMulti > 0 && (
+                        <Badge
+                          className="pf-v6-u-ml-sm"
+                          screenReaderText={i18nIntl.formatMessage(
+                            literalMessages.unsavedResources7e3bd
+                          )}
+                        >
+                          {unsavedInMulti}
+                        </Badge>
+                      ),
+                    }}
+                  />
                 </>
               }
               buttonId="creator-mode-multi"
@@ -416,7 +442,13 @@ const Creator = () => {
   }, [hasPending]);
 
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense
+      fallback={
+        <div>
+          <FormattedMessage {...literalMessages.loadingb04ba} />
+        </div>
+      }
+    >
       <CreatorInternal
         filterLoader={loader}
         key={resetCount}

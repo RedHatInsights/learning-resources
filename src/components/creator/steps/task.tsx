@@ -1,3 +1,4 @@
+import { FormattedMessage, defineMessages } from 'react-intl';
 import {
   FormSpy,
   componentTypes,
@@ -12,6 +13,17 @@ import {
   NAME_TASK_WORK_CHECK_HELP,
   NAME_TASK_WORK_CHECK_INSTRUCTIONS,
 } from './common';
+
+const taskMessages = defineMessages({
+  createTask: {
+    id: 'creator.task.createNextContent',
+    defaultMessage: 'Create task {number} content',
+  },
+  approve: {
+    id: 'creator.task.approveAndGenerate',
+    defaultMessage: 'Approve and generate files',
+  },
+});
 
 const TASK_STEP_PREFIX = 'step-task-detail-';
 
@@ -105,9 +117,14 @@ export function makeTaskStep({
       next: (
         <FormSpy subscription={{ values: true }}>
           {(state) => {
-            return index + 1 < state.values[NAME_TASK_TITLES].length
-              ? `Create task ${index + 2} content`
-              : 'Approve and generate files';
+            return index + 1 < state.values[NAME_TASK_TITLES].length ? (
+              <FormattedMessage
+                {...taskMessages.createTask}
+                values={{ number: index + 2 }}
+              />
+            ) : (
+              <FormattedMessage {...taskMessages.approve} />
+            );
           }}
         </FormSpy>
       ),

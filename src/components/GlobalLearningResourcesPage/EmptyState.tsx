@@ -1,3 +1,5 @@
+import { literalMessages } from '../../Messages';
+import { FormattedMessage, useIntl } from 'react-intl';
 import React from 'react';
 import {
   Bullseye,
@@ -13,6 +15,7 @@ import { TabsEnum } from '../../utils/TabsEnum';
 import './GlobalLearningResourcesContent.scss';
 
 const EmptyStateComponent: React.FC = () => {
+  const i18nIntl = useIntl();
   const [, setSearchParams] = useSearchParams();
 
   return (
@@ -20,13 +23,15 @@ const EmptyStateComponent: React.FC = () => {
       <EmptyState
         headingLevel="h4"
         icon={CubesIcon}
-        titleText="No resources bookmarked"
+        titleText={i18nIntl.formatMessage(
+          literalMessages.noResourcesBookmarkedce63a
+        )}
         className="lr-c-global-learning-resources-page__content--empty"
       >
         <EmptyStateBody>
-          You don&apos;t have any bookmarked learning resources. Click the icon
-          in cards on the &apos;All learning resources&apos; tab to bookmark a
-          resource.
+          <FormattedMessage
+            {...literalMessages.youDonTHaveAnyBookmarkedLearningResourcesa6417}
+          />
         </EmptyStateBody>
         <EmptyStateFooter>
           <EmptyStateActions>
@@ -34,7 +39,9 @@ const EmptyStateComponent: React.FC = () => {
               variant="link"
               onClick={() => setSearchParams({ tab: TabsEnum.All })}
             >
-              Go to the &apos;All learning resources&apos; tab
+              <FormattedMessage
+                {...literalMessages.goToTheAllLearningResourcesTabf13f9}
+              />
             </Button>
           </EmptyStateActions>
         </EmptyStateFooter>

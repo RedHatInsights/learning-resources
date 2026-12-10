@@ -1,3 +1,5 @@
+import { literalMessages } from '../../../Messages';
+import { FormattedMessage, useIntl } from 'react-intl';
 import {
   Bullseye,
   Drawer,
@@ -44,6 +46,7 @@ const QuickStartsPanel: React.FC<QuickStartsPanelProps> = ({
   onClose,
   onCloseNotInProgress,
 }) => {
+  const i18nIntl = useIntl();
   // When the user clicks "Close" at the end of the quickstart, PatternFly calls
   // setActiveQuickStartID(''). Intercept that and notify parent to close the tab.
   const setActiveQuickStartID = useCallback(
@@ -65,7 +68,12 @@ const QuickStartsPanel: React.FC<QuickStartsPanelProps> = ({
   if (loading) {
     return (
       <Bullseye>
-        <Spinner size="lg" aria-label="Loading quickstart" />
+        <Spinner
+          size="lg"
+          aria-label={i18nIntl.formatMessage(
+            literalMessages.loadingQuickstart93afb
+          )}
+        />
       </Bullseye>
     );
   }
@@ -74,7 +82,9 @@ const QuickStartsPanel: React.FC<QuickStartsPanelProps> = ({
     return (
       <Bullseye>
         <span className="pf-v6-u-color-200">
-          Unable to load quickstart content.
+          <FormattedMessage
+            {...literalMessages.unableToLoadQuickstartContentfdff8}
+          />
         </span>
       </Bullseye>
     );

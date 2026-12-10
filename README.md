@@ -106,3 +106,19 @@ function MyComponent() {
 **Note:** Must be used within insights-chrome environment. The component uses `chrome.drawerActions.toggleDrawerContent()` to open the help panel.
 
 
+
+### User-facing strings and extraction
+
+Use `defineMessages` in `src/Messages.ts` (or a component-local message map),
+`FormattedMessage` for rendered copy, and `useIntl().formatMessage` for string
+props. Keep dynamic values in ICU placeholders rather than translated fragments.
+The JSX-only `i18next/no-literal-string` rule runs at error level for production
+source, including titles, labels, placeholders, and accessible names. Tests,
+stories, journey fixtures, IDs, URLs, CSS classes, event handlers, and structural
+PatternFly/Monaco props are excluded. JavaScript-only schemas and notifications
+still need manual review; pseudo-locale validation is a separate follow-up.
+
+After changing messages, run `npm run translations:extract` and commit
+`locales/translation-template.json` with the source changes. `npm run lint`
+includes `lint:translations`, which rejects catalog drift against the committed
+baseline. No translations or pseudo-locale configuration are added by this step.

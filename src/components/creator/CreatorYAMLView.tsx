@@ -1,3 +1,5 @@
+import { literalMessages } from '../../Messages';
+import { FormattedMessage, useIntl } from 'react-intl';
 import React, {
   useCallback,
   useContext,
@@ -190,6 +192,7 @@ const BundleSelector = ({
   selected: string[];
   onChange: (value: string[]) => void;
 }) => {
+  const i18nIntl = useIntl();
   const [isOpen, setIsOpen] = useState(false);
 
   const toggle = (toggleRef: React.Ref<MenuToggleElement>) => (
@@ -199,7 +202,9 @@ const BundleSelector = ({
       isExpanded={isOpen}
       style={{ width: '100%' } as React.CSSProperties}
     >
-      {selected.length > 0 ? `Selected: ${selected.length}` : 'Select bundles'}
+      {selected.length > 0
+        ? `Selected: ${selected.length}`
+        : i18nIntl.formatMessage(literalMessages.selectBundlesda9bb)}
     </MenuToggle>
   );
 
@@ -215,7 +220,9 @@ const BundleSelector = ({
   };
 
   return (
-    <FormGroup label="Associated bundle(s)">
+    <FormGroup
+      label={i18nIntl.formatMessage(literalMessages.associatedBundleScc28f)}
+    >
       <Select
         isOpen={isOpen}
         toggle={toggle}
@@ -252,6 +259,7 @@ const StandaloneTagsSelector = ({
   value: { [kind: string]: string[] };
   onChange: (value: { [kind: string]: string[] }) => void;
 }) => {
+  const i18nIntl = useIntl();
   const [isOpen, setIsOpen] = useState(false);
 
   const selectedCount = useMemo(
@@ -267,7 +275,9 @@ const StandaloneTagsSelector = ({
       isExpanded={isOpen}
       style={{ width: '100%' } as React.CSSProperties}
     >
-      {selectedCount > 0 ? `Selected: ${selectedCount}` : 'Select tags'}
+      {selectedCount > 0
+        ? `Selected: ${selectedCount}`
+        : i18nIntl.formatMessage(literalMessages.selectTagsc3cd7)}
     </MenuToggle>
   );
 
@@ -286,7 +296,9 @@ const StandaloneTagsSelector = ({
   };
 
   return (
-    <FormGroup label="Resource tag(s)">
+    <FormGroup
+      label={i18nIntl.formatMessage(literalMessages.resourceTagS1e94c)}
+    >
       <Select
         isOpen={isOpen}
         toggle={toggle}
@@ -356,6 +368,7 @@ const CreatorYAMLView: React.FC<CreatorYAMLViewProps> = ({
   filterData,
   bundles: bundleOptions,
 }) => {
+  const i18nIntl = useIntl();
   const { files, setResumePR, setLoadedName } =
     useContext(CreatorWizardContext);
 
@@ -845,17 +858,22 @@ const CreatorYAMLView: React.FC<CreatorYAMLViewProps> = ({
       {parseError && (
         <Alert
           variant="warning"
-          title="YAML Parse Error"
+          title={i18nIntl.formatMessage(literalMessages.yamlParseErrorc5703)}
           className="pf-v6-u-mb-md"
           isInline
         >
-          {parseError}. Showing previous valid state in preview.
+          <FormattedMessage
+            {...literalMessages.showingPreviousValidStateInPreviewd84bd}
+            values={{ value1: parseError }}
+          />
         </Alert>
       )}
       {!parseError && (
         <ResourceIssues
           issues={issues}
-          blocks="creating a pull request"
+          blocks={i18nIntl.formatMessage(
+            literalMessages.creatingAPullRequest9f148
+          )}
           onGoToLine={(line) => revealLine(editorRef.current, line)}
         />
       )}
@@ -871,7 +889,7 @@ const CreatorYAMLView: React.FC<CreatorYAMLViewProps> = ({
             isDisabled={sourceLoading}
             size="sm"
           >
-            Load Sample Template
+            <FormattedMessage {...literalMessages.loadSampleTemplate633ab} />
           </Button>
         </FlexItem>
         <FlexItem>
@@ -882,7 +900,7 @@ const CreatorYAMLView: React.FC<CreatorYAMLViewProps> = ({
             isDisabled={sourceLoading}
             size="sm"
           >
-            Load from File
+            <FormattedMessage {...literalMessages.loadFromFile20048} />
           </Button>
           <input
             ref={fileInputRef}
@@ -896,7 +914,9 @@ const CreatorYAMLView: React.FC<CreatorYAMLViewProps> = ({
         {!showCreatePR && (
           <FlexItem>
             <Tooltip
-              content="Download metadata.yaml and quickstart YAML files, same as wizard"
+              content={i18nIntl.formatMessage(
+                literalMessages.downloadMetadataYamlAndQuickstartYamlFilesSame95a99
+              )}
               position="top"
             >
               <Button
@@ -906,7 +926,10 @@ const CreatorYAMLView: React.FC<CreatorYAMLViewProps> = ({
                 size="sm"
                 isDisabled={!canDownload}
               >
-                Download Files ({files.length})
+                <FormattedMessage
+                  {...literalMessages.downloadFiles138e1}
+                  values={{ value1: files.length }}
+                />
               </Button>
             </Tooltip>
           </FlexItem>
@@ -920,13 +943,18 @@ const CreatorYAMLView: React.FC<CreatorYAMLViewProps> = ({
               isDisabled={sourceLoading}
               size="sm"
             >
-              Load from Repo
+              <FormattedMessage {...literalMessages.loadFromRepo3f5d1} />
             </Button>
           </FlexItem>
         )}
         {showCreatePR && parsedName && parsedName !== 'untitled-quickstart' && (
           <FlexItem>
-            <Label color="blue">Editing: {parsedName}</Label>
+            <Label color="blue">
+              <FormattedMessage
+                {...literalMessages.editingde2e3}
+                values={{ value1: parsedName }}
+              />
+            </Label>
           </FlexItem>
         )}
       </Flex>
@@ -989,7 +1017,9 @@ const CreatorYAMLView: React.FC<CreatorYAMLViewProps> = ({
         >
           <FlexItem>
             <Tooltip
-              content="Download metadata.yaml and quickstart YAML files, same as wizard"
+              content={i18nIntl.formatMessage(
+                literalMessages.downloadMetadataYamlAndQuickstartYamlFilesSame95a99
+              )}
               position="top"
             >
               <Button
@@ -999,7 +1029,10 @@ const CreatorYAMLView: React.FC<CreatorYAMLViewProps> = ({
                 size="sm"
                 isDisabled={!canDownload}
               >
-                Download Files ({files.length})
+                <FormattedMessage
+                  {...literalMessages.downloadFiles138e1}
+                  values={{ value1: files.length }}
+                />
               </Button>
             </Tooltip>
           </FlexItem>
@@ -1007,8 +1040,12 @@ const CreatorYAMLView: React.FC<CreatorYAMLViewProps> = ({
             <Tooltip
               content={
                 hasBlockingIssues
-                  ? 'Fix the problems listed above the editor first'
-                  : 'Submit quickstart YAML as a GitHub pull request'
+                  ? i18nIntl.formatMessage(
+                      literalMessages.fixTheProblemsListedAboveTheEditorFirst8a9d7
+                    )
+                  : i18nIntl.formatMessage(
+                      literalMessages.submitQuickstartYamlAsAGithubPullRequest6ebe4
+                    )
               }
               position="top"
             >
@@ -1024,7 +1061,9 @@ const CreatorYAMLView: React.FC<CreatorYAMLViewProps> = ({
                   sourceLoading
                 }
               >
-                {resumePR ? 'Update PR' : 'Create PR'}
+                {resumePR
+                  ? i18nIntl.formatMessage(literalMessages.updatePr71b8c)
+                  : i18nIntl.formatMessage(literalMessages.createPrab28e)}
               </Button>
             </Tooltip>
           </FlexItem>
@@ -1047,17 +1086,27 @@ const CreatorYAMLView: React.FC<CreatorYAMLViewProps> = ({
         <Modal
           isOpen={repoModalOpen}
           onClose={() => setRepoModalOpen(false)}
-          aria-label="Load from Repository"
+          aria-label={i18nIntl.formatMessage(
+            literalMessages.loadFromRepository8b0f0
+          )}
           variant="medium"
         >
-          <ModalHeader title="Load from Repository" />
+          <ModalHeader
+            title={i18nIntl.formatMessage(
+              literalMessages.loadFromRepository8b0f0
+            )}
+          />
           <ModalBody>
             <ToggleGroup
-              aria-label="Load source type"
+              aria-label={i18nIntl.formatMessage(
+                literalMessages.loadSourceTypeb5cde
+              )}
               className="pf-v6-u-mb-md"
             >
               <ToggleGroupItem
-                text="From repository"
+                text={i18nIntl.formatMessage(
+                  literalMessages.fromRepository7d8c0
+                )}
                 buttonId="yaml-load-repo"
                 isSelected={repoLoadMode === 'repo'}
                 onChange={(_e, selected) => {
@@ -1065,7 +1114,9 @@ const CreatorYAMLView: React.FC<CreatorYAMLViewProps> = ({
                 }}
               />
               <ToggleGroupItem
-                text="Continue open PR"
+                text={i18nIntl.formatMessage(
+                  literalMessages.continueOpenPra49cf
+                )}
                 buttonId="yaml-load-pr"
                 isSelected={repoLoadMode === 'pr'}
                 onChange={(_e, selected) => {
@@ -1076,8 +1127,10 @@ const CreatorYAMLView: React.FC<CreatorYAMLViewProps> = ({
             <SearchInput
               placeholder={
                 repoLoadMode === 'pr'
-                  ? 'Search open PRs...'
-                  : 'Search quickstarts...'
+                  ? i18nIntl.formatMessage(literalMessages.searchOpenPrs8b2bb)
+                  : i18nIntl.formatMessage(
+                      literalMessages.searchQuickstarts2f9df
+                    )
               }
               value={repoSearch}
               onChange={(_event, value) => setRepoSearch(value)}
@@ -1086,12 +1139,21 @@ const CreatorYAMLView: React.FC<CreatorYAMLViewProps> = ({
             />
             {repoLoading && <Spinner size="lg" />}
             {repoError && (
-              <Alert variant="danger" title="Error" isInline>
+              <Alert
+                variant="danger"
+                title={i18nIntl.formatMessage(literalMessages.error7f2f6)}
+                isInline
+              >
                 {repoError}
               </Alert>
             )}
             {!repoLoading && !repoError && repoLoadMode === 'repo' && (
-              <DataList aria-label="Repository quickstarts" isCompact>
+              <DataList
+                aria-label={i18nIntl.formatMessage(
+                  literalMessages.repositoryQuickstartsd5161
+                )}
+                isCompact
+              >
                 {filteredRepoQuickstarts.map((qs) => (
                   <DataListItem key={qs.name}>
                     <DataListItemRow>
@@ -1119,7 +1181,9 @@ const CreatorYAMLView: React.FC<CreatorYAMLViewProps> = ({
                       <DataListItemCells
                         dataListCells={[
                           <DataListCell key="empty-msg">
-                            No quickstarts found
+                            <FormattedMessage
+                              {...literalMessages.noQuickstartsFounda3833}
+                            />
                           </DataListCell>,
                         ]}
                       />
@@ -1133,14 +1197,22 @@ const CreatorYAMLView: React.FC<CreatorYAMLViewProps> = ({
                 {creatorPRs.length === 0 ? (
                   <Alert
                     variant="info"
-                    title="No open creator pull requests"
+                    title={i18nIntl.formatMessage(
+                      literalMessages.noOpenCreatorPullRequestseb5a3
+                    )}
                     isInline
                   >
-                    Open pull requests submitted by the Quickstarts Creator
-                    appear here.
+                    <FormattedMessage
+                      {...literalMessages.openPullRequestsSubmittedByTheQuickstartsCreator9fcb4}
+                    />
                   </Alert>
                 ) : (
-                  <DataList aria-label="Open creator pull requests" isCompact>
+                  <DataList
+                    aria-label={i18nIntl.formatMessage(
+                      literalMessages.openCreatorPullRequests3b9bb
+                    )}
+                    isCompact
+                  >
                     {filteredCreatorPRs.map((pr) => (
                       <DataListItem key={pr.number}>
                         <DataListItemRow>
@@ -1169,7 +1241,9 @@ const CreatorYAMLView: React.FC<CreatorYAMLViewProps> = ({
                           <DataListItemCells
                             dataListCells={[
                               <DataListCell key="empty-msg">
-                                No matching pull requests
+                                <FormattedMessage
+                                  {...literalMessages.noMatchingPullRequests1bca8}
+                                />
                               </DataListCell>,
                             ]}
                           />
@@ -1183,7 +1257,7 @@ const CreatorYAMLView: React.FC<CreatorYAMLViewProps> = ({
           </ModalBody>
           <ModalFooter>
             <Button variant="link" onClick={() => setRepoModalOpen(false)}>
-              Cancel
+              <FormattedMessage {...literalMessages.cancel77dfd} />
             </Button>
           </ModalFooter>
         </Modal>

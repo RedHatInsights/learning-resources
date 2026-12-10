@@ -1,6 +1,7 @@
+import { renderWithIntl as render } from '../../../config/renderWithIntl';
 import React, { useState } from 'react';
 import { TextDecoder, TextEncoder } from 'util';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { CreatorWizardStage, metaForKind } from './meta';
 import { ExtendedQuickstart } from '../../utils/fetchQuickstarts';
 
