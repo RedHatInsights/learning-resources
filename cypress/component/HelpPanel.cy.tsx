@@ -199,12 +199,12 @@ describe('HelpPanel', () => {
         {
           bundleLabels: ['openshift'],
           frontendName: 'Cost Management API',
-          url: 'https://developers.redhat.com/api-catalog/cost-management',
+          url: 'https://developers.redhat.com/api-catalog/api/cost-management/v1',
         },
         {
           bundleLabels: ['rhel', 'settings'],
-          frontendName: 'User Access API',
-          url: 'https://developers.redhat.com/api-catalog/user-access',
+          frontendName: 'Provisioning API',
+          url: 'https://developers.redhat.com/api-catalog/api/user-access/v1',
         },
       ],
     });
@@ -244,10 +244,10 @@ describe('HelpPanel', () => {
       cy.contains(getMessageText('apiDocumentationCountLabel'), { timeout: 10000 }).should('be.visible');
 
       cy.contains(`${getMessageText('apiDocumentationCountLabel')} (3)`, { timeout: 10000 }).should('be.visible');
-      // API names now have "API" suffix stripped
-      cy.contains('Provisioning').should('be.visible');
-      cy.contains('Cost Management').should('be.visible');
-      cy.contains('User Access').should('be.visible');
+      // Unrecognized URLs use the frontend name and link to the catalog.
+      cy.contains('a', 'Provisioning').should('have.attr', 'href', 'https://console.stage.redhat.com/docs/api');
+      cy.contains('a', 'Cost-Management v1').should('have.attr', 'href', 'https://console.stage.redhat.com/docs/api/cost-management/v1');
+      cy.contains('a', 'User-Access v1').should('have.attr', 'href', 'https://console.stage.redhat.com/docs/api/user-access/v1');
 
       cy.contains('RHEL').should('be.visible');
       cy.contains('Ansible').should('be.visible');

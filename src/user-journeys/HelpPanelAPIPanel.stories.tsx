@@ -150,7 +150,7 @@ export const Step04_ViewAPIDocsList: Story = {
 /**
  * 05 / Navigate Pagination
  *
- * With 14 API docs at 10 per page, verifies page 2 shows the remaining items
+ * With 15 API docs at 10 per page, verifies page 2 shows the remaining items
  * and navigating back restores page 1.
  */
 export const Step05_NavigatePagination: Story = {
@@ -205,8 +205,7 @@ export const Step05_NavigatePagination: Story = {
 /**
  * 06 / Verify External Links
  *
- * Each API documentation entry should open in a new tab via window.open.
- * Verifies the link buttons are present and contain expected API names.
+ * Verifies the first page contains links derived from the spec URLs.
  */
 export const Step06_VerifyExternalLinks: Story = {
   name: '06 / Verify External Links',
@@ -232,7 +231,7 @@ export const Step06_VerifyExternalLinks: Story = {
       'Compliance',
       'Drift',
       'Inventory',
-      'Malware Detection',
+      'Malware-Detection',
       'Notifications', // Versioned API (v1.0) - displayed as "Notifications v1.0"
       'Patch',
       'Policies',
