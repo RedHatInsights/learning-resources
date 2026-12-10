@@ -209,7 +209,7 @@ export const WithPagination: Story = {
     await userEvent.click(nextButton);
 
     await waitFor(() => {
-      expect(canvas.getByText('Automation Analytics')).toBeInTheDocument();
+      expect(canvas.getByText('Automation-Analytics')).toBeInTheDocument();
     });
 
     expect(canvas.queryByText('Advisor')).not.toBeInTheDocument();

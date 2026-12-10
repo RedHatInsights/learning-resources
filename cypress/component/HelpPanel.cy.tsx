@@ -194,17 +194,17 @@ describe('HelpPanel', () => {
         {
           bundleLabels: ['rhel', 'ansible'],
           frontendName: 'Provisioning API',
-          url: 'https://developers.redhat.com/api-catalog/provisioning',
+          url: 'https://developers.redhat.com/api-catalog/api/provisioning/v1',
         },
         {
           bundleLabels: ['openshift'],
           frontendName: 'Cost Management API',
-          url: 'https://developers.redhat.com/api-catalog/cost-management',
+          url: 'https://developers.redhat.com/api-catalog/api/cost-management/v1',
         },
         {
           bundleLabels: ['rhel', 'settings'],
-          frontendName: 'User Access API',
-          url: 'https://developers.redhat.com/api-catalog/user-access',
+          frontendName: 'Provisioning API',
+          url: 'https://developers.redhat.com/api-catalog/api/user-access/v1',
         },
       ],
     });
@@ -244,10 +244,10 @@ describe('HelpPanel', () => {
       cy.contains(getMessageText('apiDocumentationCountLabel'), { timeout: 10000 }).should('be.visible');
 
       cy.contains(`${getMessageText('apiDocumentationCountLabel')} (3)`, { timeout: 10000 }).should('be.visible');
-      // API names now have "API" suffix stripped
-      cy.contains('Provisioning').should('be.visible');
-      cy.contains('Cost Management').should('be.visible');
-      cy.contains('User Access').should('be.visible');
+      // Names and links come from each spec URL, not the frontend owner.
+      cy.contains('a', 'Provisioning v1').should('have.attr', 'href', 'https://console.stage.redhat.com/docs/api/provisioning');
+      cy.contains('a', 'Cost-Management v1').should('have.attr', 'href', 'https://console.stage.redhat.com/docs/api/cost-management');
+      cy.contains('a', 'User-Access v1').should('have.attr', 'href', 'https://console.stage.redhat.com/docs/api/user-access');
 
       cy.contains('RHEL').should('be.visible');
       cy.contains('Ansible').should('be.visible');
