@@ -51,7 +51,7 @@ import {
 import { getOpenQuickstartInHelpPanelStore } from '../../../store/openQuickstartInHelpPanelStore';
 import { useGetState } from '@scalprum/react-core';
 import type { OpenQuickstartInHelpPanelState } from '../../../store/openQuickstartInHelpPanelStore';
-import { hasBundleScope } from './bundleScope';
+import { hasBundleScope, matchesBundle } from './bundleScope';
 
 // Bundle name mapping to get abbreviated names
 const getBundleDisplayName = (bundleValue: string): string => {
@@ -301,7 +301,8 @@ const LearnPanelContent: React.FC<{
       const currentBundleId = bundleId;
       filtered = filtered.filter((resource: ExtendedQuickstart) => {
         return resource.metadata.tags?.some(
-          (tag) => tag.kind === 'bundle' && tag.value === currentBundleId
+          (tag) =>
+            tag.kind === 'bundle' && matchesBundle(tag.value, currentBundleId)
         );
       });
     }

@@ -9,6 +9,7 @@ let mockBundleId = 'insights';
 const mockBundles = [
   { id: 'insights', title: 'RHEL' },
   { id: 'ansible', title: 'Ansible' },
+  { id: 'subscriptions', title: 'Subscription Services' },
 ];
 const mockLoader = jest.fn();
 const mockStore = { updateState: jest.fn() };
@@ -125,6 +126,19 @@ describe('product scope', () => {
     expect(
       screen.queryByText('Automation Analytics Security and Data Handling')
     ).not.toBeInTheDocument();
+  });
+
+  it('includes subscription articles for the Chrome subscriptions ID', () => {
+    mockBundleId = 'subscriptions';
+    renderPanel(<KBPanel setNewActionTitle={jest.fn()} />);
+    expect(
+      screen.getByRole('button', { name: 'Subscription Services' })
+    ).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('Simple Content Access')).toBeInTheDocument();
+    expect(
+      screen.queryByText('Automation Analytics Security and Data Handling')
+    ).not.toBeInTheDocument();
+    expect(hasBundleScope('subscriptions', [])).toBe(true);
   });
 
   it('defaults Learn to the current product and allows All', async () => {

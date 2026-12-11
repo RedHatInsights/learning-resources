@@ -24,6 +24,21 @@ import { useIntl } from 'react-intl';
 import SearchResultItem, { SearchResult } from './SearchResultItem';
 import messages from '../../../../Messages';
 import { getBundleDisplayName } from '../../../../utils/bundleUtils';
+import { matchesBundle } from '../bundleScope';
+
+export const scopeSearchResults = (
+  results: SearchResult[],
+  activeToggle: string,
+  bundleId: string | undefined,
+  isHomePage: boolean | undefined
+): SearchResult[] => {
+  if (activeToggle === 'all' || !bundleId || isHomePage) return results;
+  return results.filter(
+    (result) =>
+      result.type !== 'service' &&
+      result.bundleTags?.some((tag) => matchesBundle(tag, bundleId))
+  );
+};
 
 interface SearchResultsProps {
   searchText: string;
@@ -72,30 +87,11 @@ const SearchResults: React.FC<SearchResultsProps> = ({
 }) => {
   const intl = useIntl();
 
-  // Bundle filtered and paginated search results
-  const bundleFilteredResults = useMemo(() => {
-    if (activeToggle === 'all' || !bundleId || isHomePage) {
-      return filteredSearchResults;
-    }
-
-    // Filter by bundle for learning resources only
-    // Services are cross-product and should only appear in "All" view
-    return filteredSearchResults.filter((result) => {
-      // Exclude services from bundle-specific view
-      if (result.type === 'service') {
-        return false;
-      }
-      return result.bundleTags?.some(
-        (tag) => tag.toLowerCase() === bundleId.toLowerCase()
-      );
-    });
-  }, [filteredSearchResults, activeToggle, bundleId, isHomePage]);
-
   const paginatedResults = useMemo(() => {
     const startIndex = (page - 1) * perPage;
     const endIndex = startIndex + perPage;
-    return bundleFilteredResults.slice(startIndex, endIndex);
-  }, [bundleFilteredResults, page, perPage]);
+    return filteredSearchResults.slice(startIndex, endIndex);
+  }, [filteredSearchResults, page, perPage]);
 
   const displayBundleName = bundleId
     ? getBundleDisplayName(bundleId, {
@@ -161,10 +157,10 @@ const SearchResults: React.FC<SearchResultsProps> = ({
             >
               <Spinner size="lg" />
             </Flex>
-          ) : bundleFilteredResults.length > 0 ? (
+          ) : filteredSearchResults.length > 0 ? (
             <>
               <DataList
-                key={`${activeToggle}-${bundleFilteredResults.length}`}
+                key={`${activeToggle}-${filteredSearchResults.length}`}
                 aria-label="Search results"
               >
                 {paginatedResults.map((result) => (
@@ -185,10 +181,10 @@ const SearchResults: React.FC<SearchResultsProps> = ({
                   </DataListItem>
                 ))}
               </DataList>
-              {bundleFilteredResults.length > perPage && (
+              {filteredSearchResults.length > perPage && (
                 <div className="pf-v6-u-mt-md">
                   <Pagination
-                    itemCount={bundleFilteredResults.length}
+                    itemCount={filteredSearchResults.length}
                     perPage={perPage}
                     page={page}
                     onSetPage={onSetPage}

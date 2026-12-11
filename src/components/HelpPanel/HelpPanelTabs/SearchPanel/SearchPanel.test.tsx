@@ -2,6 +2,7 @@ import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
 import SearchPanel from './SearchPanel';
+import fetchAllData from '../../../../utils/fetchAllData';
 
 jest.mock('@redhat-cloud-services/frontend-components/useChrome', () => ({
   useChrome: () => ({
@@ -34,7 +35,7 @@ jest.mock('../../../../utils/fetchAllData', () => ({
 }));
 jest.mock('../../../../utils/fetchBundleInfoAPI', () => ({
   fetchBundleInfo: jest.fn().mockResolvedValue([
-    { frontendName: 'RHEL API', url: '/api/rhel', bundleLabels: ['insights'] },
+    { frontendName: 'RHEL API', url: '/api/rhel', bundleLabels: ['rhel'] },
     {
       frontendName: 'Ansible API',
       url: '/api/ansible',
@@ -55,6 +56,7 @@ jest.mock('./SearchResultItem', () => ({
 }));
 
 it('filters search results by product and retains All across searches', async () => {
+  localStorage.clear();
   render(
     <IntlProvider locale="en">
       <SearchPanel setNewActionTitle={jest.fn()} />
@@ -85,4 +87,66 @@ it('filters search results by product and retains All across searches', async ()
     'aria-pressed',
     'true'
   );
+});
+
+it('saves the displayed scoped count and updates it when scope changes', async () => {
+  localStorage.clear();
+  render(
+    <IntlProvider locale="en">
+      <SearchPanel setNewActionTitle={jest.fn()} />
+    </IntlProvider>
+  );
+  const input = screen.getByRole('textbox');
+  fireEvent.change(input, { target: { value: 'API' } });
+  await waitFor(() => expect(screen.getByText('RHEL API')).toBeInTheDocument());
+  await waitFor(() =>
+    expect(
+      JSON.parse(localStorage.getItem('help-panel-recent-queries') || '[]')[0]
+    ).toEqual({ query: 'API', resultCount: 2 })
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'All' }));
+  await waitFor(() =>
+    expect(
+      JSON.parse(localStorage.getItem('help-panel-recent-queries') || '[]')[0]
+        .resultCount
+    ).toBe(4)
+  );
+  fireEvent.change(input, { target: { value: '' } });
+  expect(screen.getByText('4 results')).toBeInTheDocument();
+});
+
+it('records zero results when only another product matches', async () => {
+  localStorage.clear();
+  jest
+    .mocked(fetchAllData)
+    .mockResolvedValueOnce([{}, []] as never)
+    .mockResolvedValueOnce([
+      {},
+      [
+        {
+          metadata: {
+            name: 'ansible-only',
+            tags: [{ kind: 'bundle', value: 'ansible' }],
+          },
+          spec: { displayName: 'Ansible only' },
+        },
+      ],
+    ] as never);
+  render(
+    <IntlProvider locale="en">
+      <SearchPanel setNewActionTitle={jest.fn()} />
+    </IntlProvider>
+  );
+  const input = screen.getByRole('textbox');
+  fireEvent.change(input, { target: { value: 'Ansible' } });
+  await waitFor(() =>
+    expect(screen.getByText('No results found')).toBeInTheDocument()
+  );
+  await waitFor(() =>
+    expect(
+      JSON.parse(localStorage.getItem('help-panel-recent-queries') || '[]')[0]
+    ).toEqual({ query: 'Ansible', resultCount: 0 })
+  );
+  fireEvent.change(input, { target: { value: '' } });
+  expect(screen.getByText('0 results')).toBeInTheDocument();
 });

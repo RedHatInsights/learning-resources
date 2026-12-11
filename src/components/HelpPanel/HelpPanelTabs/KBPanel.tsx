@@ -25,7 +25,7 @@ import { useIntl } from 'react-intl';
 import { useChrome } from '@redhat-cloud-services/frontend-components/useChrome';
 import messages from '../../../Messages';
 import { bundleRecommendedContent } from './SearchPanel/recommendedContentConfig';
-import { hasBundleScope } from './bundleScope';
+import { hasBundleScope, matchesBundle } from './bundleScope';
 
 // Knowledgebase article interface
 interface KnowledgebaseArticle {
@@ -126,8 +126,8 @@ const KBPanel = ({
     if (activeToggle === 'bundle' && !isHomePage && bundleId) {
       filtered = filtered.filter(
         (article) =>
-          article.bundleTags?.includes(bundleId) ||
-          article.scopeBundles?.includes(bundleId)
+          article.bundleTags?.some((tag) => matchesBundle(tag, bundleId)) ||
+          article.scopeBundles?.some((scope) => matchesBundle(scope, bundleId))
       );
     }
 
