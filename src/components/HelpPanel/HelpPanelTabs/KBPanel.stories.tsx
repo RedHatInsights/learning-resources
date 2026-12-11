@@ -155,10 +155,19 @@ export const Default: Story = {
     ).toBeInTheDocument();
     expect(canvas.getByText(/Customer Portal/i)).toBeInTheDocument();
 
-    // Verify article count shows the three Insights articles
+    // The three Insights articles and the RHEL-tagged IAM article match.
     expect(
-      canvas.getByText(/Knowledgebase articles \(3\)/i)
+      canvas.getByText(/Knowledgebase articles \(4\)/i)
     ).toBeInTheDocument();
+    expect(document.getElementById('kb-bundle-toggle')).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    await expectVisibleTitles(
+      canvas,
+      ['How to switch from Basic Auth to Certificate Authentication'],
+      ['Automation Analytics Security and Data Handling']
+    );
 
     // Verify some article titles are present from mock data
     await waitFor(() => {
@@ -310,18 +319,21 @@ export const BundleScopeToggle: Story = {
     ) as HTMLElement;
     await userEvent.click(bundleToggle);
 
-    // Verify bundle toggle is selected and shows only Insights articles (3 articles)
+    // Verify the bundle includes both Insights and RHEL-tagged articles.
     await waitFor(() => {
       expect(bundleToggle).toHaveAttribute('aria-pressed', 'true');
       expect(
-        canvas.getByText(/Knowledgebase articles \(3\)/i)
+        canvas.getByText(/Knowledgebase articles \(4\)/i)
       ).toBeInTheDocument();
     });
 
     // Verify Insights-tagged articles are visible
     await expectVisibleTitles(
       canvas,
-      ['System Information Collected by Red Hat Insights'],
+      [
+        'System Information Collected by Red Hat Insights',
+        'How to switch from Basic Auth to Certificate Authentication',
+      ],
       ['Automation Analytics Security and Data Handling']
     );
   },
