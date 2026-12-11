@@ -103,7 +103,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * Default view showing all API documentation entries
+ * Default view showing API documentation for the current bundle
  */
 export const Default: Story = {
   play: async ({ canvasElement }) => {
@@ -116,7 +116,7 @@ export const Default: Story = {
     expect(list).toBeInTheDocument();
 
     await waitFor(() => {
-      expect(canvas.getByText(/API Documentation \(15\)/i)).toBeInTheDocument();
+      expect(canvas.getByText(/API Documentation \(10\)/i)).toBeInTheDocument();
     });
 
     expect(
@@ -161,12 +161,10 @@ export const BundleScopeToggle: Story = {
     expect(scopeToggle).toBeInTheDocument();
 
     const allToggle = document.getElementById('all-toggle') as HTMLElement;
-    expect(allToggle).toHaveAttribute('aria-pressed', 'true');
 
     const bundleToggle = document.getElementById(
       'bundle-toggle'
     ) as HTMLElement;
-    await userEvent.click(bundleToggle);
 
     await waitFor(() => {
       expect(bundleToggle).toHaveAttribute('aria-pressed', 'true');
@@ -182,6 +180,8 @@ export const BundleScopeToggle: Story = {
       expect(allToggle).toHaveAttribute('aria-pressed', 'true');
       expect(canvas.getByText(/API Documentation \(15\)/i)).toBeInTheDocument();
     });
+    await userEvent.click(bundleToggle);
+    expect(bundleToggle).toHaveAttribute('aria-pressed', 'true');
   },
 };
 
@@ -192,6 +192,7 @@ export const WithPagination: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await waitForDataLoaded(canvas);
+    await userEvent.click(document.getElementById('all-toggle') as HTMLElement);
 
     await waitFor(() => {
       const pagination = document.querySelector(
@@ -234,6 +235,7 @@ export const EmptyBundleFilter: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    await userEvent.click(document.getElementById('all-toggle') as HTMLElement);
     await waitForDataLoaded(canvas);
 
     const bundleToggle = document.getElementById(
@@ -404,6 +406,7 @@ export const VariousVersionFormats: Story = {
       { timeout: 10000 }
     );
 
+    await userEvent.click(document.getElementById('all-toggle') as HTMLElement);
     // Verify version extraction works for different formats
     expect(canvas.getByText('Notifications v1')).toBeInTheDocument();
     expect(canvas.getByText('Notifications v2.0')).toBeInTheDocument();

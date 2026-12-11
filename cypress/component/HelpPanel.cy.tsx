@@ -243,7 +243,15 @@ describe('HelpPanel', () => {
     cy.get('[id*="pf-tab-section-api"]').should('be.visible').within(() => {
       cy.contains(getMessageText('apiDocumentationCountLabel'), { timeout: 10000 }).should('be.visible');
 
-      cy.contains(`${getMessageText('apiDocumentationCountLabel')} (3)`, { timeout: 10000 }).should('be.visible');
+      // The current product is selected by default; unrelated APIs stay hidden.
+      cy.contains(`${getMessageText('apiDocumentationCountLabel')} (2)`, { timeout: 10000 }).should('be.visible');
+      cy.contains('a', 'Provisioning').should('be.visible');
+      cy.contains('a', 'User-Access v1').should('be.visible');
+      cy.contains('a', 'Cost-Management v1').should('not.exist');
+
+      cy.get('[data-ouia-component-id="help-panel-api-toggle-bundle"] button').should('have.attr', 'aria-pressed', 'true');
+      cy.get('[data-ouia-component-id="help-panel-api-toggle-all"] button').click();
+      cy.contains(`${getMessageText('apiDocumentationCountLabel')} (3)`).should('be.visible');
       // Unrecognized URLs use the frontend name and link to the catalog.
       cy.contains('a', 'Provisioning').should('have.attr', 'href', 'https://console.stage.redhat.com/docs/api');
       cy.contains('a', 'Cost-Management v1').should('have.attr', 'href', 'https://console.stage.redhat.com/docs/api/cost-management/v1');

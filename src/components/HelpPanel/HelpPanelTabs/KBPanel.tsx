@@ -33,6 +33,7 @@ interface KnowledgebaseArticle {
   title: string;
   url: string;
   bundleTags?: string[];
+  scopeBundles?: string[];
   lastModifiedDate?: string;
 }
 
@@ -44,7 +45,7 @@ const getAllKBArticles = (): KnowledgebaseArticle[] => {
   const articlesByUrl = new Map<string, KnowledgebaseArticle>();
 
   // Iterate through all bundles in the config
-  Object.entries(bundleRecommendedContent).forEach(([, items]) => {
+  Object.entries(bundleRecommendedContent).forEach(([bundle, items]) => {
     items.forEach((item) => {
       // Only include static KB articles
       if (item.kind === 'static' && item.type === 'kb') {
@@ -56,6 +57,7 @@ const getAllKBArticles = (): KnowledgebaseArticle[] => {
             ...(item.bundleTags || []),
           ]);
           existing.bundleTags = Array.from(combinedTags);
+          existing.scopeBundles = [...(existing.scopeBundles || []), bundle];
         } else {
           // Create new entry with stable ID based on URL
           const urlHash = item.url.split('/').pop() || item.url;
@@ -64,6 +66,7 @@ const getAllKBArticles = (): KnowledgebaseArticle[] => {
             title: item.title,
             url: item.url,
             bundleTags: item.bundleTags ? [...item.bundleTags] : undefined,
+            scopeBundles: [bundle],
           });
         }
       }
@@ -121,8 +124,10 @@ const KBPanel = ({
 
     // Filter by bundle if not showing all (and not on home page)
     if (activeToggle === 'bundle' && !isHomePage && bundleId) {
-      filtered = filtered.filter((article) =>
-        article.bundleTags?.includes(bundleId)
+      filtered = filtered.filter(
+        (article) =>
+          article.bundleTags?.includes(bundleId) ||
+          article.scopeBundles?.includes(bundleId)
       );
     }
 

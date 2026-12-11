@@ -117,6 +117,16 @@ describe('product scope', () => {
     );
   });
 
+  it('includes configured Insights KB articles even when their tags say RHEL', () => {
+    renderPanel(<KBPanel setNewActionTitle={jest.fn()} />);
+    expect(
+      screen.getByText('System Information Collected by Red Hat Insights')
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('Automation Analytics Security and Data Handling')
+    ).not.toBeInTheDocument();
+  });
+
   it('defaults Learn to the current product and allows All', async () => {
     renderPanel(<LearnPanel setNewActionTitle={jest.fn()} />);
     await waitFor(() =>

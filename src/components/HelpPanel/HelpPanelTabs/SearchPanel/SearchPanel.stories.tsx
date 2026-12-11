@@ -525,6 +525,8 @@ export const RecentQueries: Story = {
       { timeout: 5000 }
     );
 
+    // The recent query targets a different product than the current bundle.
+    await userEvent.click(canvas.getByRole('button', { name: /^all$/i }));
     const queryButton = await canvas.findByRole('button', { name: 'Ansible' });
     await userEvent.click(queryButton);
     await testDelay(SEARCH_DEBOUNCE_MS);

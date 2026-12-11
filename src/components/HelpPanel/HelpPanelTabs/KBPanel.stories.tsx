@@ -129,7 +129,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * Default view of the Knowledgebase Panel showing all articles
+ * Default view of the Knowledgebase Panel for the current bundle
  */
 export const Default: Story = {
   play: async ({ canvasElement }) => {
@@ -155,9 +155,9 @@ export const Default: Story = {
     ).toBeInTheDocument();
     expect(canvas.getByText(/Customer Portal/i)).toBeInTheDocument();
 
-    // Verify article count shows all mock articles (15 total)
+    // Verify article count shows the three Insights articles
     expect(
-      canvas.getByText(/Knowledgebase articles \(15\)/i)
+      canvas.getByText(/Knowledgebase articles \(3\)/i)
     ).toBeInTheDocument();
 
     // Verify some article titles are present from mock data
@@ -177,6 +177,9 @@ export const SearchArticles: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await waitForLoadingComplete(canvas);
+    await userEvent.click(
+      document.getElementById('kb-all-toggle') as HTMLElement
+    );
 
     // Get search input and type
     const searchInput = canvas.getByPlaceholderText(
@@ -238,6 +241,9 @@ export const ClearSearch: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await waitForLoadingComplete(canvas);
+    await userEvent.click(
+      document.getElementById('kb-all-toggle') as HTMLElement
+    );
 
     // Get search input and type
     const searchInput = canvas.getByPlaceholderText(
@@ -328,6 +334,9 @@ export const WithPagination: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await waitForLoadingComplete(canvas);
+    await userEvent.click(
+      document.getElementById('kb-all-toggle') as HTMLElement
+    );
 
     // Verify pagination is present
     const pagination = document.querySelector(
