@@ -219,7 +219,9 @@ const SearchPanel = ({
     });
   }, [searchText, isSearching, completedQuery, scopedSearchResults]);
 
-  const performSearch = async (query: string): Promise<SearchResult[]> => {
+  const performSearch = async (
+    query: string
+  ): Promise<SearchResult[] | null> => {
     if (!query.trim()) return [];
 
     try {
@@ -318,7 +320,7 @@ const SearchPanel = ({
       ];
     } catch (error) {
       console.error('Failed to search data:', error);
-      return [];
+      return null;
     }
   };
 
@@ -506,18 +508,21 @@ const SearchPanel = ({
       };
     }
     setIsSearching(true);
+    setCompletedQuery('');
 
     const executeSearch = async () => {
       try {
         const filteredResults = await performSearch(debouncedSearchText);
         if (cancelled) return;
-        setRawSearchResults(filteredResults);
-        setCompletedQuery(debouncedSearchText.trim());
+        setRawSearchResults(filteredResults ?? []);
+        setCompletedQuery(
+          filteredResults === null ? '' : debouncedSearchText.trim()
+        );
       } catch (error) {
         if (cancelled) return;
         console.error('Search failed:', error);
         setRawSearchResults([]);
-        setCompletedQuery(debouncedSearchText.trim());
+        setCompletedQuery('');
       } finally {
         if (!cancelled) setIsSearching(false);
       }

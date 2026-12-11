@@ -150,3 +150,40 @@ it('records zero results when only another product matches', async () => {
   fireEvent.change(input, { target: { value: '' } });
   expect(screen.getByText('0 results')).toBeInTheDocument();
 });
+
+it('preserves the saved count when retrying a search fails', async () => {
+  localStorage.clear();
+  localStorage.setItem(
+    'help-panel-recent-queries',
+    JSON.stringify([{ query: 'API', resultCount: 7 }])
+  );
+  const error = jest
+    .spyOn(console, 'error')
+    .mockImplementation(() => undefined);
+  jest
+    .mocked(fetchAllData)
+    .mockResolvedValueOnce([{}, []] as never)
+    .mockRejectedValueOnce(new Error('catalog unavailable'));
+  render(
+    <IntlProvider locale="en">
+      <SearchPanel setNewActionTitle={jest.fn()} />
+    </IntlProvider>
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'API' }));
+  await waitFor(() =>
+    expect(error).toHaveBeenCalledWith(
+      'Failed to search data:',
+      expect.any(Error)
+    )
+  );
+  await waitFor(() =>
+    expect(screen.getByText('No results found')).toBeInTheDocument()
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'All' }));
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: '' } });
+  expect(screen.getByText('7 results')).toBeInTheDocument();
+  expect(
+    JSON.parse(localStorage.getItem('help-panel-recent-queries') || '[]')
+  ).toEqual([{ query: 'API', resultCount: 7 }]);
+  error.mockRestore();
+});

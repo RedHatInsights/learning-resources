@@ -31,12 +31,13 @@ import {
   fetchBundles,
 } from '../../../utils/fetchBundleInfoAPI';
 import { getBundleDisplayName } from '../../../utils/bundleUtils';
-import { hasBundleScope } from './bundleScope';
+import { hasBundleScope, matchesBundle } from './bundleScope';
 
 interface APIDoc {
   name: string;
   displayName: string; // Formatted name with version (e.g., "Notifications v1.0")
   services: string[];
+  bundleLabels: string[];
   url: string;
 }
 
@@ -211,6 +212,7 @@ const mapBundleInfoWithTitles = async (): Promise<APIDoc[]> => {
         name,
         displayName: formatApiDisplayName(name, api?.version),
         services,
+        bundleLabels: bundleInfo.bundleLabels,
         url: bundleInfo.url,
       };
     });
@@ -226,6 +228,9 @@ const mapBundleInfoWithTitles = async (): Promise<APIDoc[]> => {
         byUrl.set(doc.url, {
           ...existing,
           services: mergedServices,
+          bundleLabels: [
+            ...new Set([...existing.bundleLabels, ...doc.bundleLabels]),
+          ],
         });
       } else {
         byUrl.set(doc.url, doc);
@@ -363,11 +368,11 @@ const APIPanelContent: React.FC<{
   const filteredResources = useMemo(() => {
     if (activeToggle === 'bundle' && !isHomePage) {
       return baseResources.filter((resource) =>
-        resource.services.includes(displayBundleName)
+        resource.bundleLabels.some((label) => matchesBundle(label, bundleId))
       );
     }
     return baseResources;
-  }, [activeToggle, isHomePage, displayBundleName, baseResources]);
+  }, [activeToggle, isHomePage, bundleId, baseResources]);
 
   const paginatedResources = useMemo(() => {
     const startIndex = (page - 1) * perPage;
