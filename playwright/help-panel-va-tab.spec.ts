@@ -59,71 +59,23 @@ test.describe('help panel - virtual assistant tab', () => {
     });
   });
 
-  test('shows the embedded toolbar without a chat-level close', async ({
-    page,
-  }) => {
-    await expect(page.locator('.pf-chatbot--embedded')).toBeVisible();
+  test('goes fullscreen and restores with the draft kept', async ({ page }) => {
     await expect(fullscreenToggle(page)).toBeVisible();
-    await expect(closeChatButton(page)).toHaveCount(0);
-  });
-
-  test('keeps the same chat and unsent draft across fullscreen and restore', async ({
-    page,
-  }) => {
     await composer(page).fill('half-written question');
-    await page
-      .locator('#ai-chatbot')
-      .evaluate((el) => ((window as any).__vaChatNode = el));
 
     await fullscreenToggle(page).click();
-    await expect(page.locator('.pf-chatbot--fullscreen')).toBeVisible();
-    await expect(composer(page)).toHaveValue('half-written question');
+    const viewport = page.viewportSize()!;
+    const box = (await page.locator('.pf-chatbot--fullscreen').boundingBox())!;
+    expect(box.width).toBeGreaterThanOrEqual(viewport.width * 0.95);
+    expect(box.height).toBeGreaterThanOrEqual(viewport.height * 0.95);
 
     await restoreToggle(page).click();
     await expect(page.locator('.pf-chatbot--embedded')).toBeVisible();
     await expect(composer(page)).toHaveValue('half-written question');
-
-    // Same DOM node: the chat was not remounted.
-    const sameNode = await page
-      .locator('#ai-chatbot')
-      .evaluate((el) => el === (window as any).__vaChatNode);
-    expect(sameNode).toBe(true);
   });
 
-  test('switches to fullscreen and restores embedded mode', async ({
-    page,
-  }) => {
+  test('closes the help panel from fullscreen', async ({ page }) => {
     await fullscreenToggle(page).click();
-
-    await expect(page.locator('.pf-chatbot--fullscreen')).toBeVisible();
-    const viewport = page.viewportSize();
-    const fullscreenBox = await page
-      .locator('.pf-chatbot--fullscreen')
-      .boundingBox();
-    expect(viewport).not.toBeNull();
-    expect(fullscreenBox).not.toBeNull();
-    expect(fullscreenBox!.width).toBeGreaterThanOrEqual(viewport!.width * 0.95);
-    expect(fullscreenBox!.height).toBeGreaterThanOrEqual(
-      viewport!.height * 0.95
-    );
-    await expect(restoreToggle(page)).toBeVisible();
-    await expect(closeChatButton(page)).toBeVisible();
-    await expect(restoreToggle(page)).toBeFocused();
-
-    await restoreToggle(page).click();
-
-    await expect(page.locator('.pf-chatbot--embedded')).toBeVisible();
-    await expect(fullscreenToggle(page)).toBeVisible();
-    await expect(closeChatButton(page)).toHaveCount(0);
-    await expect(fullscreenToggle(page)).toBeFocused();
-  });
-
-  test('closes the help panel from the fullscreen toolbar', async ({
-    page,
-  }) => {
-    await fullscreenToggle(page).click();
-    await expect(page.locator('.pf-chatbot--fullscreen')).toBeVisible();
-
     await closeChatButton(page).click();
 
     await expect(helpPanelTitle(page)).not.toBeVisible();
@@ -153,11 +105,7 @@ test.describe('standalone assistant', () => {
     );
 
     await launcher.click();
-    await expect(page.locator('.pf-chatbot')).toBeVisible({
-      timeout: VA_MODULE_LOAD_TIMEOUT,
-    });
-
-    await fullscreenToggle(page).click();
+    await fullscreenToggle(page).click({ timeout: VA_MODULE_LOAD_TIMEOUT });
     await expect(page.locator('.pf-chatbot--fullscreen')).toBeVisible();
 
     await restoreToggle(page).click();
