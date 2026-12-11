@@ -11,6 +11,7 @@ This directory contains comprehensive E2E tests for all Help Panel tabs, coverin
 | `help-panel-search-tab.spec.ts` | RHCLOUD-45258 | Tests search API, filters, recent queries, bookmarking/favoriting |
 | `help-panel-support-tab.spec.ts` | RHCLOUD-45259 | Tests support cases API, empty state, external navigation |
 | `help-panel-feedback-tab.spec.ts` | RHCLOUD-45774 | Tests feedback forms, bug reporting, research opportunities |
+| `help-panel-va-tab.spec.ts` | RHCLOUD-53766 | Tests the Virtual Assistant tab's fullscreen/restore, close, and a standalone regression. Needs the VA fullscreen change and the insights-chrome focus-return change deployed; skips when the feature flags are off |
 
 ## What We Test
 
