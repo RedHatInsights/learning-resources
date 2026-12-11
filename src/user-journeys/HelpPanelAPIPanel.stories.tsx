@@ -16,6 +16,7 @@ import { TEST_TIMEOUTS, delay } from './_shared/testConstants';
  */
 
 const TOTAL_API_DOCS = 15; // Updated to include 1 versioned notifications API (v1.0)
+const BUNDLE_API_DOCS = 10;
 
 const meta: Meta<typeof AppEntryWithRouter> = {
   title: 'User Journeys/Help Panel/APIs Panel',
@@ -128,7 +129,7 @@ export const Step04_ViewAPIDocsList: Story = {
     await waitFor(
       () => {
         const countLabel = canvas.getByText(
-          new RegExp(`API Documentation \\(${TOTAL_API_DOCS}\\)`)
+          new RegExp(`API Documentation \\(${BUNDLE_API_DOCS}\\)`)
         );
         expect(countLabel).toBeInTheDocument();
       },
@@ -150,7 +151,7 @@ export const Step04_ViewAPIDocsList: Story = {
 /**
  * 05 / Navigate Pagination
  *
- * With 14 API docs at 10 per page, verifies page 2 shows the remaining items
+ * With 15 API docs at 10 per page, verifies page 2 shows the remaining items
  * and navigating back restores page 1.
  */
 export const Step05_NavigatePagination: Story = {
@@ -159,6 +160,11 @@ export const Step05_NavigatePagination: Story = {
     const canvas = within(canvasElement);
 
     await navigateToTab(canvasElement, 'APIs');
+
+    await userEvent.click(canvas.getByRole('button', { name: /^all$/i }));
+    await canvas.findByText(
+      new RegExp(`API Documentation \\(${TOTAL_API_DOCS}\\)`)
+    );
 
     await waitFor(
       () => {
@@ -205,8 +211,7 @@ export const Step05_NavigatePagination: Story = {
 /**
  * 06 / Verify External Links
  *
- * Each API documentation entry should open in a new tab via window.open.
- * Verifies the link buttons are present and contain expected API names.
+ * Verifies the first page contains links derived from the spec URLs.
  */
 export const Step06_VerifyExternalLinks: Story = {
   name: '06 / Verify External Links',
@@ -232,7 +237,7 @@ export const Step06_VerifyExternalLinks: Story = {
       'Compliance',
       'Drift',
       'Inventory',
-      'Malware Detection',
+      'Malware-Detection',
       'Notifications', // Versioned API (v1.0) - displayed as "Notifications v1.0"
       'Patch',
       'Policies',

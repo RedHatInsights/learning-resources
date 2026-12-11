@@ -312,6 +312,10 @@ export const Step08_ClickRecentQuery: Story = {
     await navigateToTab(canvasElement, 'Search');
     await delay(TEST_TIMEOUTS.AFTER_TAB_CHANGE);
 
+    // Search the other product by explicitly selecting All.
+    await userEvent.click(
+      await canvas.findByRole('button', { name: /^all$/i })
+    );
     const queryButton = await canvas.findByRole('button', { name: 'Ansible' });
     await userEvent.click(queryButton);
 
@@ -442,6 +446,8 @@ export const Step11_ToggleFavoriteService: Story = {
     await delay(TEST_TIMEOUTS.AFTER_TAB_CHANGE);
 
     await searchAndWaitForResults(canvas, 'Advisor');
+    // Service results are cross-product and are available in All scope.
+    await userEvent.click(canvas.getByRole('button', { name: /^all$/i }));
 
     const unfavoriteBtn = await canvas.findByRole(
       'button',

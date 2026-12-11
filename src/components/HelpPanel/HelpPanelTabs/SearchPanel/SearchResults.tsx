@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import {
   Content,
   DataList,
@@ -24,6 +24,21 @@ import { useIntl } from 'react-intl';
 import SearchResultItem, { SearchResult } from './SearchResultItem';
 import messages from '../../../../Messages';
 import { getBundleDisplayName } from '../../../../utils/bundleUtils';
+import { matchesBundle } from '../bundleScope';
+
+export const scopeSearchResults = (
+  results: SearchResult[],
+  activeToggle: string,
+  bundleId: string | undefined,
+  isHomePage: boolean | undefined
+): SearchResult[] => {
+  if (activeToggle === 'all' || !bundleId || isHomePage) return results;
+  return results.filter(
+    (result) =>
+      result.type !== 'service' &&
+      result.bundleTags?.some((tag) => matchesBundle(tag, bundleId))
+  );
+};
 
 interface SearchResultsProps {
   searchText: string;
@@ -46,6 +61,12 @@ interface SearchResultsProps {
   bundleId?: string;
   bundleTitle?: string;
   isHomePage?: boolean;
+  activeToggle: string;
+  onToggleChange: (
+    event: React.MouseEvent | React.KeyboardEvent | MouseEvent,
+    isSelected: boolean,
+    value: string
+  ) => void;
 }
 
 const SearchResults: React.FC<SearchResultsProps> = ({
@@ -59,50 +80,24 @@ const SearchResults: React.FC<SearchResultsProps> = ({
   onBookmarkToggle,
   onFavoriteToggle,
   bundleId,
+  bundleTitle,
   isHomePage,
+  activeToggle,
+  onToggleChange,
 }) => {
   const intl = useIntl();
-  const [activeToggle, setActiveToggle] = useState<string>('all');
-
-  // Bundle filtered and paginated search results
-  const bundleFilteredResults = useMemo(() => {
-    if (activeToggle === 'all' || !bundleId || isHomePage) {
-      return filteredSearchResults;
-    }
-
-    // Filter by bundle for learning resources only
-    // Services are cross-product and should only appear in "All" view
-    return filteredSearchResults.filter((result) => {
-      // Exclude services from bundle-specific view
-      if (result.type === 'service') {
-        return false;
-      }
-      return result.bundleTags?.some(
-        (tag) => tag.toLowerCase() === bundleId.toLowerCase()
-      );
-    });
-  }, [filteredSearchResults, activeToggle, bundleId, isHomePage]);
 
   const paginatedResults = useMemo(() => {
     const startIndex = (page - 1) * perPage;
     const endIndex = startIndex + perPage;
-    return bundleFilteredResults.slice(startIndex, endIndex);
-  }, [bundleFilteredResults, page, perPage]);
-
-  const handleToggleChange = (
-    event: React.MouseEvent | React.KeyboardEvent | MouseEvent,
-    isSelected: boolean,
-    value: string
-  ) => {
-    if (isSelected) {
-      setActiveToggle(value);
-      // Reset to page 1 when toggle changes
-      onSetPage(event, 1);
-    }
-  };
+    return filteredSearchResults.slice(startIndex, endIndex);
+  }, [filteredSearchResults, page, perPage]);
 
   const displayBundleName = bundleId
-    ? getBundleDisplayName(bundleId, { allowFallback: true })
+    ? getBundleDisplayName(bundleId, {
+        allowFallback: true,
+        fallbackTitle: bundleTitle,
+      })
     : '';
 
   if (!searchText) {
@@ -135,7 +130,7 @@ const SearchResults: React.FC<SearchResultsProps> = ({
                   buttonId="search-all-toggle"
                   isSelected={activeToggle === 'all'}
                   onChange={(event, isSelected) =>
-                    handleToggleChange(event, isSelected, 'all')
+                    onToggleChange(event, isSelected, 'all')
                   }
                   data-ouia-component-id="help-panel-search-scope-toggle-all"
                 />
@@ -144,7 +139,7 @@ const SearchResults: React.FC<SearchResultsProps> = ({
                   buttonId="search-bundle-toggle"
                   isSelected={activeToggle === 'bundle'}
                   onChange={(event, isSelected) =>
-                    handleToggleChange(event, isSelected, 'bundle')
+                    onToggleChange(event, isSelected, 'bundle')
                   }
                   data-ouia-component-id="help-panel-search-scope-toggle-bundle"
                 />
@@ -162,10 +157,10 @@ const SearchResults: React.FC<SearchResultsProps> = ({
             >
               <Spinner size="lg" />
             </Flex>
-          ) : bundleFilteredResults.length > 0 ? (
+          ) : filteredSearchResults.length > 0 ? (
             <>
               <DataList
-                key={`${activeToggle}-${bundleFilteredResults.length}`}
+                key={`${activeToggle}-${filteredSearchResults.length}`}
                 aria-label="Search results"
               >
                 {paginatedResults.map((result) => (
@@ -186,10 +181,10 @@ const SearchResults: React.FC<SearchResultsProps> = ({
                   </DataListItem>
                 ))}
               </DataList>
-              {bundleFilteredResults.length > perPage && (
+              {filteredSearchResults.length > perPage && (
                 <div className="pf-v6-u-mt-md">
                   <Pagination
-                    itemCount={bundleFilteredResults.length}
+                    itemCount={filteredSearchResults.length}
                     perPage={perPage}
                     page={page}
                     onSetPage={onSetPage}

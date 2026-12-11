@@ -29,7 +29,12 @@ import {
 } from '../../../../utils/serviceFavorites';
 import SearchResultItem, { SearchResult } from './SearchResultItem';
 import SearchForm from './SearchForm';
-import SearchResults from './SearchResults';
+import SearchResults, { scopeSearchResults } from './SearchResults';
+import {
+  hasBundleScope,
+  matchesBundle,
+  normalizeBundleId,
+} from '../bundleScope';
 import {
   RECOMMENDED_CONTENT_LIMIT,
   RecommendedItem,
@@ -86,22 +91,13 @@ const SearchPanel = ({
     availableBundles.find(
       (b: { id: string; title: string }) => b.id === bundleId
     )?.title || bundleId;
-  const isKnownBundle =
-    bundleId &&
-    (availableBundles.some(
-      (b: { id: string; title: string }) => b.id === bundleId
-    ) ||
-      bundleRecommendedContent[bundleId]);
-  const isHomePage =
-    !displayBundleName ||
-    displayBundleName.toLowerCase() === 'home' ||
-    displayBundleName.toLowerCase() === 'landing' ||
-    !isKnownBundle;
+  const isHomePage = !hasBundleScope(bundleId, availableBundles);
 
   // Search state
   const [searchText, setSearchText] = useState('');
   const [rawSearchResults, setRawSearchResults] = useState<SearchResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
+  const [completedQuery, setCompletedQuery] = useState('');
   const [recentQueries, setRecentQueries] = useState<
     { query: string; resultCount: number }[]
   >([]);
@@ -166,6 +162,17 @@ const SearchPanel = ({
     });
   }, [rawSearchResults, selectedFilters]);
 
+  const scopedSearchResults = useMemo(
+    () =>
+      scopeSearchResults(
+        filteredSearchResults,
+        activeToggle,
+        bundleId,
+        isHomePage
+      ),
+    [filteredSearchResults, activeToggle, bundleId, isHomePage]
+  );
+
   // Reset page when search text or filters change
   useEffect(() => {
     setPage(1);
@@ -194,14 +201,27 @@ const SearchPanel = ({
     }
   }, []);
 
-  const saveRecentQuery = (query: string, resultCount: number) => {
-    const filtered = recentQueries.filter((q) => q.query !== query);
-    const updated = [{ query, resultCount }, ...filtered].slice(0, 3);
-    setRecentQueries(updated);
-    localStorage.setItem('help-panel-recent-queries', JSON.stringify(updated));
-  };
+  // Persist the same product and content-type scoped count shown in results.
+  useEffect(() => {
+    const query = searchText.trim();
+    if (!query || isSearching || completedQuery !== query) return;
+    setRecentQueries((previous) => {
+      const filtered = previous.filter((q) => q.query !== query);
+      const updated = [
+        { query, resultCount: scopedSearchResults.length },
+        ...filtered,
+      ].slice(0, 3);
+      localStorage.setItem(
+        'help-panel-recent-queries',
+        JSON.stringify(updated)
+      );
+      return updated;
+    });
+  }, [searchText, isSearching, completedQuery, scopedSearchResults]);
 
-  const performSearch = async (query: string): Promise<SearchResult[]> => {
+  const performSearch = async (
+    query: string
+  ): Promise<SearchResult[] | null> => {
     if (!query.trim()) return [];
 
     try {
@@ -228,6 +248,7 @@ const SearchPanel = ({
         return {
           name: bundleInfo.frontendName,
           services,
+          bundleTags: bundleInfo.bundleLabels,
           url: bundleInfo.url,
         };
       });
@@ -286,6 +307,7 @@ const SearchPanel = ({
         type: 'api',
         url: apiDoc.url,
         tags: apiDoc.services,
+        bundleTags: apiDoc.bundleTags,
       }));
       const filteredApiResults = apiDocResults
         .filter((r) => matchesQuery(r, query))
@@ -298,7 +320,7 @@ const SearchPanel = ({
       ];
     } catch (error) {
       console.error('Failed to search data:', error);
-      return [];
+      return null;
     }
   };
 
@@ -369,7 +391,7 @@ const SearchPanel = ({
     if (filterByBundle && bundleId) {
       filtered = resources.filter((resource) =>
         resource.metadata.tags?.some(
-          (tag) => tag.kind === 'bundle' && tag.value === bundleId
+          (tag) => tag.kind === 'bundle' && matchesBundle(tag.value, bundleId)
         )
       );
     }
@@ -440,7 +462,9 @@ const SearchPanel = ({
       activeToggle === 'bundle' && !isHomePage && bundleId;
 
     if (showBundleContent) {
-      const curatedItems = bundleRecommendedContent[bundleId];
+      const curatedItems =
+        bundleRecommendedContent[bundleId] ||
+        bundleRecommendedContent[normalizeBundleId(bundleId)];
       if (curatedItems?.length) {
         const resolved = resolveRecommendedItems(curatedItems, allQuickStarts);
         if (resolved.length > 0) return resolved;
@@ -474,31 +498,40 @@ const SearchPanel = ({
 
   // Perform search
   useEffect(() => {
+    let cancelled = false;
     if (!debouncedSearchText.trim()) {
       setRawSearchResults([]);
       setIsSearching(false);
-      return;
+      setCompletedQuery('');
+      return () => {
+        cancelled = true;
+      };
     }
     setIsSearching(true);
+    setCompletedQuery('');
 
     const executeSearch = async () => {
       try {
         const filteredResults = await performSearch(debouncedSearchText);
-        setRawSearchResults(filteredResults);
-
-        // Save query to recent searches when search is performed and has results
-        if (filteredResults.length > 0) {
-          saveRecentQuery(debouncedSearchText.trim(), filteredResults.length);
-        }
+        if (cancelled) return;
+        setRawSearchResults(filteredResults ?? []);
+        setCompletedQuery(
+          filteredResults === null ? '' : debouncedSearchText.trim()
+        );
       } catch (error) {
+        if (cancelled) return;
         console.error('Search failed:', error);
         setRawSearchResults([]);
+        setCompletedQuery('');
       } finally {
-        setIsSearching(false);
+        if (!cancelled) setIsSearching(false);
       }
     };
 
     executeSearch();
+    return () => {
+      cancelled = true;
+    };
   }, [debouncedSearchText]);
 
   // Handlers
@@ -570,6 +603,7 @@ const SearchPanel = ({
   ) => {
     if (isSelected) {
       setActiveToggle(value);
+      setPage(1);
     }
   };
 
@@ -828,7 +862,7 @@ const SearchPanel = ({
           <SearchResults
             searchText={searchText}
             isSearching={isSearching}
-            filteredSearchResults={filteredSearchResults}
+            filteredSearchResults={scopedSearchResults}
             page={page}
             perPage={perPage}
             onSetPage={handleSetPage}
@@ -838,6 +872,8 @@ const SearchPanel = ({
             bundleId={bundleId}
             bundleTitle={displayBundleName}
             isHomePage={isHomePage}
+            activeToggle={activeToggle}
+            onToggleChange={handleToggleChange}
           />
         </StackItem>
       )}

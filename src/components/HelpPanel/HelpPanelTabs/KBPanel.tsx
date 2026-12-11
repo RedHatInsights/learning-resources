@@ -25,6 +25,7 @@ import { useIntl } from 'react-intl';
 import { useChrome } from '@redhat-cloud-services/frontend-components/useChrome';
 import messages from '../../../Messages';
 import { bundleRecommendedContent } from './SearchPanel/recommendedContentConfig';
+import { hasBundleScope, matchesBundle } from './bundleScope';
 
 // Knowledgebase article interface
 interface KnowledgebaseArticle {
@@ -32,6 +33,7 @@ interface KnowledgebaseArticle {
   title: string;
   url: string;
   bundleTags?: string[];
+  scopeBundles?: string[];
   lastModifiedDate?: string;
 }
 
@@ -43,7 +45,7 @@ const getAllKBArticles = (): KnowledgebaseArticle[] => {
   const articlesByUrl = new Map<string, KnowledgebaseArticle>();
 
   // Iterate through all bundles in the config
-  Object.entries(bundleRecommendedContent).forEach(([, items]) => {
+  Object.entries(bundleRecommendedContent).forEach(([bundle, items]) => {
     items.forEach((item) => {
       // Only include static KB articles
       if (item.kind === 'static' && item.type === 'kb') {
@@ -55,6 +57,7 @@ const getAllKBArticles = (): KnowledgebaseArticle[] => {
             ...(item.bundleTags || []),
           ]);
           existing.bundleTags = Array.from(combinedTags);
+          existing.scopeBundles = [...(existing.scopeBundles || []), bundle];
         } else {
           // Create new entry with stable ID based on URL
           const urlHash = item.url.split('/').pop() || item.url;
@@ -63,6 +66,7 @@ const getAllKBArticles = (): KnowledgebaseArticle[] => {
             title: item.title,
             url: item.url,
             bundleTags: item.bundleTags ? [...item.bundleTags] : undefined,
+            scopeBundles: [bundle],
           });
         }
       }
@@ -83,7 +87,6 @@ const KBPanel = ({
   const chrome = useChrome();
 
   const [searchText, setSearchText] = useState('');
-  const [activeToggle, setActiveToggle] = useState<string>('all');
 
   // Pagination state
   const [page, setPage] = useState(1);
@@ -104,10 +107,10 @@ const KBPanel = ({
     )?.title || bundleId;
 
   // Check if we're on the home page
-  const isHomePage =
-    !displayBundleName ||
-    displayBundleName.toLowerCase() === 'home' ||
-    displayBundleName.toLowerCase() === 'landing';
+  const isHomePage = !hasBundleScope(bundleId, availableBundles);
+  const [activeToggle, setActiveToggle] = useState<string>(
+    isHomePage ? 'all' : 'bundle'
+  );
 
   // Get all KB articles from the recommended content config or use mock articles
   const allArticles = useMemo(
@@ -121,8 +124,10 @@ const KBPanel = ({
 
     // Filter by bundle if not showing all (and not on home page)
     if (activeToggle === 'bundle' && !isHomePage && bundleId) {
-      filtered = filtered.filter((article) =>
-        article.bundleTags?.includes(bundleId)
+      filtered = filtered.filter(
+        (article) =>
+          article.bundleTags?.some((tag) => matchesBundle(tag, bundleId)) ||
+          article.scopeBundles?.some((scope) => matchesBundle(scope, bundleId))
       );
     }
 

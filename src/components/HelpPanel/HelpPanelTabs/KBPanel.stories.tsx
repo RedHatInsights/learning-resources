@@ -129,7 +129,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * Default view of the Knowledgebase Panel showing all articles
+ * Default view of the Knowledgebase Panel for the current bundle
  */
 export const Default: Story = {
   play: async ({ canvasElement }) => {
@@ -155,10 +155,19 @@ export const Default: Story = {
     ).toBeInTheDocument();
     expect(canvas.getByText(/Customer Portal/i)).toBeInTheDocument();
 
-    // Verify article count shows all mock articles (15 total)
+    // The three Insights articles and the RHEL-tagged IAM article match.
     expect(
-      canvas.getByText(/Knowledgebase articles \(15\)/i)
+      canvas.getByText(/Knowledgebase articles \(4\)/i)
     ).toBeInTheDocument();
+    expect(document.getElementById('kb-bundle-toggle')).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    await expectVisibleTitles(
+      canvas,
+      ['How to switch from Basic Auth to Certificate Authentication'],
+      ['Automation Analytics Security and Data Handling']
+    );
 
     // Verify some article titles are present from mock data
     await waitFor(() => {
@@ -177,6 +186,9 @@ export const SearchArticles: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await waitForLoadingComplete(canvas);
+    await userEvent.click(
+      document.getElementById('kb-all-toggle') as HTMLElement
+    );
 
     // Get search input and type
     const searchInput = canvas.getByPlaceholderText(
@@ -238,6 +250,9 @@ export const ClearSearch: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await waitForLoadingComplete(canvas);
+    await userEvent.click(
+      document.getElementById('kb-all-toggle') as HTMLElement
+    );
 
     // Get search input and type
     const searchInput = canvas.getByPlaceholderText(
@@ -304,18 +319,21 @@ export const BundleScopeToggle: Story = {
     ) as HTMLElement;
     await userEvent.click(bundleToggle);
 
-    // Verify bundle toggle is selected and shows only Insights articles (3 articles)
+    // Verify the bundle includes both Insights and RHEL-tagged articles.
     await waitFor(() => {
       expect(bundleToggle).toHaveAttribute('aria-pressed', 'true');
       expect(
-        canvas.getByText(/Knowledgebase articles \(3\)/i)
+        canvas.getByText(/Knowledgebase articles \(4\)/i)
       ).toBeInTheDocument();
     });
 
     // Verify Insights-tagged articles are visible
     await expectVisibleTitles(
       canvas,
-      ['System Information Collected by Red Hat Insights'],
+      [
+        'System Information Collected by Red Hat Insights',
+        'How to switch from Basic Auth to Certificate Authentication',
+      ],
       ['Automation Analytics Security and Data Handling']
     );
   },
@@ -328,6 +346,9 @@ export const WithPagination: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await waitForLoadingComplete(canvas);
+    await userEvent.click(
+      document.getElementById('kb-all-toggle') as HTMLElement
+    );
 
     // Verify pagination is present
     const pagination = document.querySelector(

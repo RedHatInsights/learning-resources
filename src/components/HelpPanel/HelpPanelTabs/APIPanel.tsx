@@ -31,26 +31,28 @@ import {
   fetchBundles,
 } from '../../../utils/fetchBundleInfoAPI';
 import { getBundleDisplayName } from '../../../utils/bundleUtils';
+import { hasBundleScope, matchesBundle } from './bundleScope';
 
 interface APIDoc {
   name: string;
   displayName: string; // Formatted name with version (e.g., "Notifications v1.0")
   services: string[];
+  bundleLabels: string[];
   url: string;
 }
 
-/**
- * Extracts version number from API URL
- * @param url - The API URL (e.g., "https://example.com/api/notifications/v1.0")
- * @returns Version string (e.g., "v1.0") or null if no version found
- */
-const extractVersionFromUrl = (url: string): string | null => {
-  // Match patterns like /v1, /v2.0, /v1.2.3, etc.
-  const versionMatch = url.match(/\/v(\d+(?:\.\d+)*)\/?/i);
-  if (versionMatch) {
-    return `v${versionMatch[1]}`;
+// Catalog URLs identify the service and version in /api/<service>/<version>/...
+const parseApiUrl = (
+  url: string
+): { name: string; version?: string } | null => {
+  try {
+    const match = new URL(url).pathname.match(
+      /\/api\/([^/]+)(?:\/(v\d+(?:\.\d+)*)(?=\/|$))?/i
+    );
+    return match ? { name: match[1], version: match[2] } : null;
+  } catch {
+    return null;
   }
-  return null;
 };
 
 /**
@@ -124,14 +126,13 @@ const stripApiSuffix = (name: string): string => {
 
 /**
  * Formats the API name with capitalization and version number
- * @param name - The raw API name from backend (e.g., "notifications", "advisor api")
- * @param url - The API URL to extract version from
+ * @param name - The service name from the catalog URL
+ * @param version - The complete version from the catalog URL, if present
  * @returns Formatted display name (e.g., "Notifications v1.0", "Advisor v1.0")
  */
-const formatApiDisplayName = (name: string, url: string): string => {
+const formatApiDisplayName = (name: string, version?: string): string => {
   const nameWithoutApiSuffix = stripApiSuffix(name);
   const capitalizedName = capitalizeWords(nameWithoutApiSuffix);
-  const version = extractVersionFromUrl(url);
   return version ? `${capitalizedName} ${version}` : capitalizedName;
 };
 
@@ -153,28 +154,20 @@ export const getConsoleBaseUrl = (environment: string): string => {
 
 /**
  * Converts backend API URL to console docs URL (environment-aware)
- * @param name - The raw API name (e.g., "notifications", "rbac")
- * @param url - The backend URL to extract version from
+ * @param url - The catalog spec URL
  * @param environment - Environment string from chrome.getEnvironment()
- * @returns Console API docs URL (e.g., "https://console.redhat.com/docs/api/notifications/v2")
+ * @returns Console API docs URL
  */
 export const convertToConsoleDocsUrl = (
-  name: string,
   url: string,
   environment: string
 ): string => {
-  const nameWithoutApiSuffix = stripApiSuffix(name).toLowerCase();
-  const version = extractVersionFromUrl(url);
   const baseUrl = getConsoleBaseUrl(environment);
+  const api = parseApiUrl(url);
+  if (!api) return `${baseUrl}/docs/api`;
 
-  if (version) {
-    // Remove decimal points from version (v1.0 → v1, v2.0 → v2)
-    const majorVersion = version.split('.')[0];
-    return `${baseUrl}/docs/api/${nameWithoutApiSuffix}/${majorVersion}`;
-  }
-
-  // Fallback if no version found
-  return `${baseUrl}/docs/api/${nameWithoutApiSuffix}`;
+  const version = api.version ? `/${api.version.toLowerCase()}` : '';
+  return `${baseUrl}/docs/api/${api.name.toLowerCase()}${version}`;
 };
 
 const useDebounce = (value: string, delay: number) => {
@@ -213,37 +206,37 @@ const mapBundleInfoWithTitles = async (): Promise<APIDoc[]> => {
         );
       });
 
+      const api = parseApiUrl(bundleInfo.url);
+      const name = api?.name ?? bundleInfo.frontendName;
       return {
-        name: bundleInfo.frontendName,
-        displayName: formatApiDisplayName(
-          bundleInfo.frontendName,
-          bundleInfo.url
-        ),
+        name,
+        displayName: formatApiDisplayName(name, api?.version),
         services,
+        bundleLabels: bundleInfo.bundleLabels,
         url: bundleInfo.url,
       };
     });
 
-    // Deduplicate by name + version (so different versions of the same API are shown separately)
-    const byNameAndVersion = new Map<string, APIDoc>();
+    // Only identical spec URLs describe the same catalog entry.
+    const byUrl = new Map<string, APIDoc>();
     for (const doc of mapped) {
-      // Use displayName as the unique key since it includes version
-      const key = doc.displayName.toLowerCase().trim();
-      const existing = byNameAndVersion.get(key);
+      const existing = byUrl.get(doc.url);
       if (existing) {
-        // If exact duplicate (same name and version), merge services
         const mergedServices = [
           ...new Set([...existing.services, ...doc.services]),
         ];
-        byNameAndVersion.set(key, {
+        byUrl.set(doc.url, {
           ...existing,
           services: mergedServices,
+          bundleLabels: [
+            ...new Set([...existing.bundleLabels, ...doc.bundleLabels]),
+          ],
         });
       } else {
-        byNameAndVersion.set(key, doc);
+        byUrl.set(doc.url, doc);
       }
     }
-    return Array.from(byNameAndVersion.values());
+    return Array.from(byUrl.values());
   } catch (error) {
     console.error('Error mapping bundle info with titles:', error);
     return [];
@@ -255,7 +248,7 @@ const APIResourceItem: React.FC<{ resource: APIDoc }> = ({ resource }) => {
 
   const getConsoleDocsUrl = () => {
     const environment = chrome.getEnvironment();
-    return convertToConsoleDocsUrl(resource.name, resource.url, environment);
+    return convertToConsoleDocsUrl(resource.url, environment);
   };
 
   return (
@@ -303,7 +296,6 @@ const APIPanelContent: React.FC<{
 }> = ({ setNewActionTitle }) => {
   const intl = useIntl();
   const chrome = useChrome();
-  const [activeToggle, setActiveToggle] = useState<string>('all');
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(10);
   const [apiDocs, setApiDocs] = useState<APIDoc[]>([]);
@@ -332,7 +324,8 @@ const APIPanelContent: React.FC<{
     if (!isReady) return;
 
     let cancelled = false;
-    query(trimmed)
+    // Fetch all matches before product filtering and client-side pagination.
+    query(trimmed, { limit: apiDocs.length })
       .then((results) => {
         if (!cancelled) {
           setSearchResults(results.map((r) => r.document));
@@ -346,11 +339,7 @@ const APIPanelContent: React.FC<{
     return () => {
       cancelled = true;
     };
-  }, [debouncedSearchText, isReady, query]);
-
-  useEffect(() => {
-    setPage(1);
-  }, [searchText, activeToggle]);
+  }, [apiDocs.length, debouncedSearchText, isReady, query]);
 
   const {
     bundleId = '',
@@ -366,21 +355,25 @@ const APIPanelContent: React.FC<{
       fallbackTitle: availableBundles.find((b) => b.id === bundleId)?.title,
     }) ?? bundleId;
 
-  const isHomePage =
-    !displayBundleName ||
-    displayBundleName.toLowerCase() === 'home' ||
-    displayBundleName.toLowerCase() === 'landing';
+  const isHomePage = !hasBundleScope(bundleId, availableBundles);
+  const [activeToggle, setActiveToggle] = useState<string>(
+    isHomePage ? 'all' : 'bundle'
+  );
+
+  useEffect(() => {
+    setPage(1);
+  }, [searchText, activeToggle]);
 
   const baseResources = searchResults ?? apiDocs;
 
   const filteredResources = useMemo(() => {
     if (activeToggle === 'bundle' && !isHomePage) {
       return baseResources.filter((resource) =>
-        resource.services.includes(displayBundleName)
+        resource.bundleLabels.some((label) => matchesBundle(label, bundleId))
       );
     }
     return baseResources;
-  }, [activeToggle, isHomePage, displayBundleName, baseResources]);
+  }, [activeToggle, isHomePage, bundleId, baseResources]);
 
   const paginatedResources = useMemo(() => {
     const startIndex = (page - 1) * perPage;
@@ -506,7 +499,7 @@ const APIPanelContent: React.FC<{
           {paginatedResources.length > 0 ? (
             <DataList aria-label="API resources">
               {paginatedResources.map((resource) => (
-                <DataListItem key={resource.displayName}>
+                <DataListItem key={resource.url}>
                   <DataListItemRow>
                     <DataListItemCells
                       dataListCells={[
