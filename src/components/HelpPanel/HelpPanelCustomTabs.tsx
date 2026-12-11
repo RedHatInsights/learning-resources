@@ -90,8 +90,12 @@ const filterTabsByFeatureFlags = (
   });
 };
 
-const HelpPanelCustomTabs = React.forwardRef<HelpPanelCustomTabsRef>(
-  (_, ref) => {
+type TabsProps = {
+  toggleDrawer?: () => void;
+};
+
+const HelpPanelCustomTabs = React.forwardRef<HelpPanelCustomTabsRef, TabsProps>(
+  ({ toggleDrawer }, ref) => {
     const vaFlag = useFlag('platform.chrome.help-panel_chatbot');
     const vaEnvFlag = useFlag('platform.va.environment.enabled');
     const flags = useFlags();
@@ -207,6 +211,7 @@ const HelpPanelCustomTabs = React.forwardRef<HelpPanelCustomTabsRef>(
                       activeTabType={tab.tabType}
                       setNewActionTitle={setNewActionTitle}
                       customContent={tab.customContent}
+                      toggleDrawer={toggleDrawer}
                     />
                   </div>
                 </Tab>

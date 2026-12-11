@@ -27,10 +27,12 @@ const VAErrorElement: React.FC = () => {
 
 const VAPanel: React.FC<{
   setNewActionTitle: (title: string) => void;
-}> = () => {
+  toggleDrawer?: () => void;
+}> = ({ toggleDrawer }) => {
   const virtualAssistantProps: ScalprumComponentProps = {
     scope: 'virtualAssistant',
     module: './VAEmbed',
+    onClose: toggleDrawer,
     fallback: (
       <div className="pf-v6-u-h-100 pf-v6-u-display-flex pf-v6-u-justify-content-center pf-v6-u-align-items-center">
         <Spinner size="lg" />

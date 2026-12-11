@@ -62,7 +62,7 @@ const HelpPanelContent = ({
         </DrawerActions>
       </DrawerHead>
       <DrawerPanelBody className="lr-c-help-panel-background-override">
-        <HelpPanelCustomTabs ref={tabsRef} />
+        <HelpPanelCustomTabs ref={tabsRef} toggleDrawer={toggleDrawer} />
       </DrawerPanelBody>
     </>
   );

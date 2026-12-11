@@ -5,10 +5,12 @@ const HelpPanelTabContainer = ({
   setNewActionTitle,
   activeTabType,
   customContent,
+  toggleDrawer,
 }: {
   setNewActionTitle: (title: string) => void;
   activeTabType: TabType;
   customContent?: ReactNode;
+  toggleDrawer?: () => void;
 }) => {
   const ActiveComponent = useMemo(() => {
     return helpPanelTabsMapper[activeTabType];
@@ -36,7 +38,10 @@ const HelpPanelTabContainer = ({
       className={containerClassName}
       data-ouia-component-id="help-panel-content-container"
     >
-      <ActiveComponent setNewActionTitle={setNewActionTitle} />
+      <ActiveComponent
+        setNewActionTitle={setNewActionTitle}
+        toggleDrawer={toggleDrawer}
+      />
     </div>
   );
 };
