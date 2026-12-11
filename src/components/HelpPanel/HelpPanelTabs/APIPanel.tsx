@@ -324,7 +324,8 @@ const APIPanelContent: React.FC<{
     if (!isReady) return;
 
     let cancelled = false;
-    query(trimmed)
+    // Fetch all matches before product filtering and client-side pagination.
+    query(trimmed, { limit: apiDocs.length })
       .then((results) => {
         if (!cancelled) {
           setSearchResults(results.map((r) => r.document));
@@ -338,7 +339,7 @@ const APIPanelContent: React.FC<{
     return () => {
       cancelled = true;
     };
-  }, [debouncedSearchText, isReady, query]);
+  }, [apiDocs.length, debouncedSearchText, isReady, query]);
 
   const {
     bundleId = '',

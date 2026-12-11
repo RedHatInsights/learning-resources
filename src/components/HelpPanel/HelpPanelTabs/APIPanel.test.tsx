@@ -581,8 +581,65 @@ describe('APIPanel search', () => {
     });
 
     await waitFor(() => {
-      expect(mockQuery).toHaveBeenCalledWith('notif');
+      expect(mockQuery).toHaveBeenCalledWith('notif', { limit: 3 });
     });
+  });
+
+  it('filters all search matches before paginating by product', async () => {
+    mockFetchBundleInfo.mockResolvedValue([
+      ...Array.from({ length: 10 }, (_, index) => ({
+        bundleLabels: ['openshift'],
+        frontendName: `match-${index}`,
+        url: `https://console.redhat.com/api/match-${index}/v1/openapi.json`,
+      })),
+      {
+        bundleLabels: ['rhel'],
+        frontendName: 'match-in-scope',
+        url: 'https://console.redhat.com/api/match-in-scope/v1/openapi.json',
+      },
+    ]);
+    mockQuery.mockImplementation(
+      async (_term: string, options?: { limit?: number }) => {
+        const calls = mockUseOramaSearch.mock.calls;
+        const docs = calls[calls.length - 1][0];
+        return docs
+          .slice(0, options?.limit ?? 10)
+          .map((document) => ({ document }));
+      }
+    );
+
+    render(
+      <IntlProvider locale="en" defaultLocale="en">
+        <APIPanel setNewActionTitle={mockSetNewActionTitle} />
+      </IntlProvider>
+    );
+    await screen.findByRole('link', { name: 'Match-In-Scope v1' });
+    fireEvent.change(screen.getByPlaceholderText('Search API documentation'), {
+      target: { value: 'match' },
+    });
+    act(() => jest.advanceTimersByTime(500));
+    await waitFor(() => {
+      expect(mockQuery).toHaveBeenCalledWith('match', { limit: 11 });
+      expect(screen.getByText(/API Documentation \(1\)/i)).toBeInTheDocument();
+      expect(
+        screen.getByRole('link', { name: 'Match-In-Scope v1' })
+      ).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'All' }));
+    expect(screen.getByText(/API Documentation \(11\)/i)).toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: 'Match-In-Scope v1' })
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /next page/i }));
+    expect(
+      screen.getByRole('link', { name: 'Match-In-Scope v1' })
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'RHEL' }));
+    expect(screen.getByText(/API Documentation \(1\)/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Match-In-Scope v1' })
+    ).toBeInTheDocument();
   });
 
   it('displays search results when query returns matches', async () => {
