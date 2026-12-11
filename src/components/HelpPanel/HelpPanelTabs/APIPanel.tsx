@@ -31,11 +31,13 @@ import {
   fetchBundles,
 } from '../../../utils/fetchBundleInfoAPI';
 import { getBundleDisplayName } from '../../../utils/bundleUtils';
+import { hasBundleScope, matchesBundle } from './bundleScope';
 
 interface APIDoc {
   name: string;
   displayName: string; // Formatted name with version (e.g., "Notifications v1.0")
   services: string[];
+  bundleLabels: string[];
   url: string;
 }
 
@@ -210,6 +212,7 @@ const mapBundleInfoWithTitles = async (): Promise<APIDoc[]> => {
         name,
         displayName: formatApiDisplayName(name, api?.version),
         services,
+        bundleLabels: bundleInfo.bundleLabels,
         url: bundleInfo.url,
       };
     });
@@ -225,6 +228,9 @@ const mapBundleInfoWithTitles = async (): Promise<APIDoc[]> => {
         byUrl.set(doc.url, {
           ...existing,
           services: mergedServices,
+          bundleLabels: [
+            ...new Set([...existing.bundleLabels, ...doc.bundleLabels]),
+          ],
         });
       } else {
         byUrl.set(doc.url, doc);
@@ -290,7 +296,6 @@ const APIPanelContent: React.FC<{
 }> = ({ setNewActionTitle }) => {
   const intl = useIntl();
   const chrome = useChrome();
-  const [activeToggle, setActiveToggle] = useState<string>('all');
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(10);
   const [apiDocs, setApiDocs] = useState<APIDoc[]>([]);
@@ -319,7 +324,8 @@ const APIPanelContent: React.FC<{
     if (!isReady) return;
 
     let cancelled = false;
-    query(trimmed)
+    // Fetch all matches before product filtering and client-side pagination.
+    query(trimmed, { limit: apiDocs.length })
       .then((results) => {
         if (!cancelled) {
           setSearchResults(results.map((r) => r.document));
@@ -333,11 +339,7 @@ const APIPanelContent: React.FC<{
     return () => {
       cancelled = true;
     };
-  }, [debouncedSearchText, isReady, query]);
-
-  useEffect(() => {
-    setPage(1);
-  }, [searchText, activeToggle]);
+  }, [apiDocs.length, debouncedSearchText, isReady, query]);
 
   const {
     bundleId = '',
@@ -353,21 +355,25 @@ const APIPanelContent: React.FC<{
       fallbackTitle: availableBundles.find((b) => b.id === bundleId)?.title,
     }) ?? bundleId;
 
-  const isHomePage =
-    !displayBundleName ||
-    displayBundleName.toLowerCase() === 'home' ||
-    displayBundleName.toLowerCase() === 'landing';
+  const isHomePage = !hasBundleScope(bundleId, availableBundles);
+  const [activeToggle, setActiveToggle] = useState<string>(
+    isHomePage ? 'all' : 'bundle'
+  );
+
+  useEffect(() => {
+    setPage(1);
+  }, [searchText, activeToggle]);
 
   const baseResources = searchResults ?? apiDocs;
 
   const filteredResources = useMemo(() => {
     if (activeToggle === 'bundle' && !isHomePage) {
       return baseResources.filter((resource) =>
-        resource.services.includes(displayBundleName)
+        resource.bundleLabels.some((label) => matchesBundle(label, bundleId))
       );
     }
     return baseResources;
-  }, [activeToggle, isHomePage, displayBundleName, baseResources]);
+  }, [activeToggle, isHomePage, bundleId, baseResources]);
 
   const paginatedResources = useMemo(() => {
     const startIndex = (page - 1) * perPage;

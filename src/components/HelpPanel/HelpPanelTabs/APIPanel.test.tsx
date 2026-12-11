@@ -26,6 +26,7 @@ type SearchDoc = {
   name: string;
   displayName: string;
   services: string[];
+  bundleLabels: string[];
   url: string;
 };
 const mockUseOramaSearch = jest.fn<
@@ -42,10 +43,14 @@ jest.mock('chrome/search/useOramaSearch', () => ({
 }));
 
 // Mock useChrome hook
+let mockBundleId = 'insights';
 jest.mock('@redhat-cloud-services/frontend-components/useChrome', () => ({
   useChrome: () => ({
-    getBundleData: () => ({ bundleId: 'insights' }),
-    getAvailableBundles: () => [{ id: 'insights', title: 'RHEL' }],
+    getBundleData: () => ({ bundleId: mockBundleId }),
+    getAvailableBundles: () => [
+      { id: 'insights', title: 'RHEL' },
+      { id: 'subscriptions', title: 'Subscription Services' },
+    ],
     chromeHistory: { push: jest.fn(), replace: jest.fn() },
     getEnvironment: () => 'prod',
   }),
@@ -63,6 +68,83 @@ describe('APIPanel', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockBundleId = 'insights';
+  });
+
+  it('matches subscription catalog labels on merged API records', async () => {
+    mockBundleId = 'subscriptions';
+    const url = 'https://console.redhat.com/api/subscriptions/v1/openapi.json';
+    mockFetchBundleInfo.mockResolvedValue([
+      { frontendName: 'subscriptions', url, bundleLabels: ['ansible'] },
+      {
+        frontendName: 'subscriptions',
+        url,
+        bundleLabels: ['subscriptions-services'],
+      },
+      {
+        frontendName: 'other',
+        url: 'https://console.redhat.com/api/other/v1/openapi.json',
+        bundleLabels: ['ansible'],
+      },
+    ]);
+    mockFetchBundles.mockResolvedValue([]);
+    render(
+      <IntlProvider locale="en">
+        <APIPanel setNewActionTitle={mockSetNewActionTitle} />
+      </IntlProvider>
+    );
+    expect(
+      await screen.findByRole('link', { name: 'Subscriptions v1' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Subscription Services' })
+    ).toHaveAttribute('aria-pressed', 'true');
+    expect(
+      screen.queryByRole('link', { name: 'Other v1' })
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'All' }));
+    expect(screen.getByRole('link', { name: 'Other v1' })).toBeInTheDocument();
+  });
+
+  it('defaults to the current product and keeps All during search', async () => {
+    mockFetchBundleInfo.mockResolvedValue([
+      {
+        bundleLabels: ['insights'],
+        frontendName: 'advisor',
+        url: 'https://console.redhat.com/api/advisor/v1/openapi.json',
+      },
+      {
+        bundleLabels: ['ansible'],
+        frontendName: 'automation',
+        url: 'https://console.redhat.com/api/automation/v1/openapi.json',
+      },
+    ]);
+    mockFetchBundles.mockResolvedValue([
+      { id: 'insights', title: 'RHEL', navItems: [] },
+      { id: 'ansible', title: 'Ansible', navItems: [] },
+    ]);
+    render(
+      <IntlProvider locale="en">
+        <APIPanel setNewActionTitle={mockSetNewActionTitle} />
+      </IntlProvider>
+    );
+    await waitFor(() =>
+      expect(screen.getByText('Advisor v1')).toBeInTheDocument()
+    );
+    expect(screen.getByRole('button', { name: 'RHEL' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    expect(screen.queryByText('Automation v1')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'All' }));
+    expect(screen.getByText('Automation v1')).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('textbox'), {
+      target: { value: 'advisor' },
+    });
+    expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
   });
 
   it('renders without crashing', async () => {
@@ -214,6 +296,7 @@ describe('APIPanel', () => {
         <APIPanel setNewActionTitle={mockSetNewActionTitle} />
       </IntlProvider>
     );
+    fireEvent.click(screen.getByRole('button', { name: 'All' }));
     await waitFor(() =>
       expect(screen.getAllByText('Inventory v1')).toHaveLength(2)
     );
@@ -237,6 +320,7 @@ describe('APIPanel', () => {
         <APIPanel setNewActionTitle={mockSetNewActionTitle} />
       </IntlProvider>
     );
+    fireEvent.click(screen.getByRole('button', { name: 'All' }));
     const links = await screen.findAllByRole('link', { name: 'Provisioning' });
     expect(links).toHaveLength(2);
     expect(links[0]).toHaveAttribute(
@@ -267,6 +351,7 @@ describe('APIPanel', () => {
         <APIPanel setNewActionTitle={mockSetNewActionTitle} />
       </IntlProvider>
     );
+    fireEvent.click(screen.getByRole('button', { name: 'All' }));
 
     await waitFor(() => {
       expect(screen.getByText('RBAC v1')).toBeInTheDocument();
@@ -383,6 +468,7 @@ describe('APIPanel search', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockBundleId = 'insights';
     jest.useFakeTimers();
     mockQuery.mockReset();
     mockQuery.mockResolvedValue([]);
@@ -424,6 +510,7 @@ describe('APIPanel search', () => {
         <APIPanel setNewActionTitle={mockSetNewActionTitle} />
       </IntlProvider>
     );
+    fireEvent.click(screen.getByRole('button', { name: 'All' }));
     const inventoryLink = await screen.findByRole('link', {
       name: 'Inventory v1',
     });
@@ -494,8 +581,65 @@ describe('APIPanel search', () => {
     });
 
     await waitFor(() => {
-      expect(mockQuery).toHaveBeenCalledWith('notif');
+      expect(mockQuery).toHaveBeenCalledWith('notif', { limit: 3 });
     });
+  });
+
+  it('filters all search matches before paginating by product', async () => {
+    mockFetchBundleInfo.mockResolvedValue([
+      ...Array.from({ length: 10 }, (_, index) => ({
+        bundleLabels: ['openshift'],
+        frontendName: `match-${index}`,
+        url: `https://console.redhat.com/api/match-${index}/v1/openapi.json`,
+      })),
+      {
+        bundleLabels: ['rhel'],
+        frontendName: 'match-in-scope',
+        url: 'https://console.redhat.com/api/match-in-scope/v1/openapi.json',
+      },
+    ]);
+    mockQuery.mockImplementation(
+      async (_term: string, options?: { limit?: number }) => {
+        const calls = mockUseOramaSearch.mock.calls;
+        const docs = calls[calls.length - 1][0];
+        return docs
+          .slice(0, options?.limit ?? 10)
+          .map((document) => ({ document }));
+      }
+    );
+
+    render(
+      <IntlProvider locale="en" defaultLocale="en">
+        <APIPanel setNewActionTitle={mockSetNewActionTitle} />
+      </IntlProvider>
+    );
+    await screen.findByRole('link', { name: 'Match-In-Scope v1' });
+    fireEvent.change(screen.getByPlaceholderText('Search API documentation'), {
+      target: { value: 'match' },
+    });
+    act(() => jest.advanceTimersByTime(500));
+    await waitFor(() => {
+      expect(mockQuery).toHaveBeenCalledWith('match', { limit: 11 });
+      expect(screen.getByText(/API Documentation \(1\)/i)).toBeInTheDocument();
+      expect(
+        screen.getByRole('link', { name: 'Match-In-Scope v1' })
+      ).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'All' }));
+    expect(screen.getByText(/API Documentation \(11\)/i)).toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: 'Match-In-Scope v1' })
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /next page/i }));
+    expect(
+      screen.getByRole('link', { name: 'Match-In-Scope v1' })
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'RHEL' }));
+    expect(screen.getByText(/API Documentation \(1\)/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Match-In-Scope v1' })
+    ).toBeInTheDocument();
   });
 
   it('displays search results when query returns matches', async () => {
@@ -507,6 +651,7 @@ describe('APIPanel search', () => {
           name: 'notifications',
           displayName: 'Notifications v1',
           services: ['RHEL'],
+          bundleLabels: ['insights'],
           url: 'https://developers.redhat.com/api-catalog/api/notifications/v1',
         },
       },
@@ -571,6 +716,7 @@ describe('APIPanel search', () => {
           name: 'notifications',
           displayName: 'Notifications v1',
           services: ['RHEL'],
+          bundleLabels: ['insights'],
           url: 'https://developers.redhat.com/api-catalog/api/notifications/v1',
         },
       },
@@ -581,6 +727,7 @@ describe('APIPanel search', () => {
         <APIPanel setNewActionTitle={mockSetNewActionTitle} />
       </IntlProvider>
     );
+    fireEvent.click(screen.getByRole('button', { name: 'All' }));
 
     await waitFor(() => {
       expect(screen.getByText(/API Documentation \(3\)/i)).toBeInTheDocument();
@@ -617,6 +764,7 @@ describe('APIPanel search', () => {
           name: 'notifications',
           displayName: 'Notifications v1',
           services: ['RHEL'],
+          bundleLabels: ['insights'],
           url: 'https://developers.redhat.com/api-catalog/api/notifications/v1',
         },
       },
@@ -627,6 +775,7 @@ describe('APIPanel search', () => {
           name: 'cost-management',
           displayName: 'Cost-Management v1',
           services: ['OpenShift'],
+          bundleLabels: ['openshift'],
           url: 'https://developers.redhat.com/api-catalog/api/cost-management/v1',
         },
       },

@@ -51,6 +51,7 @@ import {
 import { getOpenQuickstartInHelpPanelStore } from '../../../store/openQuickstartInHelpPanelStore';
 import { useGetState } from '@scalprum/react-core';
 import type { OpenQuickstartInHelpPanelState } from '../../../store/openQuickstartInHelpPanelStore';
+import { hasBundleScope, matchesBundle } from './bundleScope';
 
 // Bundle name mapping to get abbreviated names
 const getBundleDisplayName = (bundleValue: string): string => {
@@ -201,7 +202,6 @@ const LearnPanelContent: React.FC<{
     []
   );
   const [showBookmarkedOnly, setShowBookmarkedOnly] = useState(false);
-  const [activeToggle, setActiveToggle] = useState<string>('all');
   const [allQuickStarts, setAllQuickStarts] = useState<ExtendedQuickstart[]>(
     []
   );
@@ -287,10 +287,10 @@ const LearnPanelContent: React.FC<{
   }, [chrome, loader]);
 
   // Check if we're on the home page (no specific bundle context)
-  const isHomePage =
-    !displayBundleName ||
-    displayBundleName.toLowerCase() === 'home' ||
-    displayBundleName.toLowerCase() === 'landing';
+  const isHomePage = !hasBundleScope(bundleId, availableBundles);
+  const [activeToggle, setActiveToggle] = useState<string>(
+    isHomePage ? 'all' : 'bundle'
+  );
 
   // Filter and process learning resources
   const filteredResources = useMemo(() => {
@@ -300,10 +300,10 @@ const LearnPanelContent: React.FC<{
     if (activeToggle === 'bundle' && !isHomePage) {
       const currentBundleId = bundleId;
       filtered = filtered.filter((resource: ExtendedQuickstart) => {
-        const bundleTag = resource.metadata.tags?.find(
-          (tag) => tag.kind === 'bundle'
+        return resource.metadata.tags?.some(
+          (tag) =>
+            tag.kind === 'bundle' && matchesBundle(tag.value, currentBundleId)
         );
-        return bundleTag?.value === currentBundleId;
       });
     }
 

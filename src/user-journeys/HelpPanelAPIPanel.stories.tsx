@@ -16,6 +16,7 @@ import { TEST_TIMEOUTS, delay } from './_shared/testConstants';
  */
 
 const TOTAL_API_DOCS = 15; // Updated to include 1 versioned notifications API (v1.0)
+const BUNDLE_API_DOCS = 10;
 
 const meta: Meta<typeof AppEntryWithRouter> = {
   title: 'User Journeys/Help Panel/APIs Panel',
@@ -128,7 +129,7 @@ export const Step04_ViewAPIDocsList: Story = {
     await waitFor(
       () => {
         const countLabel = canvas.getByText(
-          new RegExp(`API Documentation \\(${TOTAL_API_DOCS}\\)`)
+          new RegExp(`API Documentation \\(${BUNDLE_API_DOCS}\\)`)
         );
         expect(countLabel).toBeInTheDocument();
       },
@@ -159,6 +160,11 @@ export const Step05_NavigatePagination: Story = {
     const canvas = within(canvasElement);
 
     await navigateToTab(canvasElement, 'APIs');
+
+    await userEvent.click(canvas.getByRole('button', { name: /^all$/i }));
+    await canvas.findByText(
+      new RegExp(`API Documentation \\(${TOTAL_API_DOCS}\\)`)
+    );
 
     await waitFor(
       () => {
