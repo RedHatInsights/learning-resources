@@ -31,6 +31,7 @@ import {
   fetchBundles,
 } from '../../../utils/fetchBundleInfoAPI';
 import { getBundleDisplayName } from '../../../utils/bundleUtils';
+import { hasBundleScope } from './bundleScope';
 
 interface APIDoc {
   name: string;
@@ -290,7 +291,6 @@ const APIPanelContent: React.FC<{
 }> = ({ setNewActionTitle }) => {
   const intl = useIntl();
   const chrome = useChrome();
-  const [activeToggle, setActiveToggle] = useState<string>('all');
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(10);
   const [apiDocs, setApiDocs] = useState<APIDoc[]>([]);
@@ -335,10 +335,6 @@ const APIPanelContent: React.FC<{
     };
   }, [debouncedSearchText, isReady, query]);
 
-  useEffect(() => {
-    setPage(1);
-  }, [searchText, activeToggle]);
-
   const {
     bundleId = '',
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -353,10 +349,14 @@ const APIPanelContent: React.FC<{
       fallbackTitle: availableBundles.find((b) => b.id === bundleId)?.title,
     }) ?? bundleId;
 
-  const isHomePage =
-    !displayBundleName ||
-    displayBundleName.toLowerCase() === 'home' ||
-    displayBundleName.toLowerCase() === 'landing';
+  const isHomePage = !hasBundleScope(bundleId, availableBundles);
+  const [activeToggle, setActiveToggle] = useState<string>(
+    isHomePage ? 'all' : 'bundle'
+  );
+
+  useEffect(() => {
+    setPage(1);
+  }, [searchText, activeToggle]);
 
   const baseResources = searchResults ?? apiDocs;
 

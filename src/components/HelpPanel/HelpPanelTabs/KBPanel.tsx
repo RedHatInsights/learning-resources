@@ -25,6 +25,7 @@ import { useIntl } from 'react-intl';
 import { useChrome } from '@redhat-cloud-services/frontend-components/useChrome';
 import messages from '../../../Messages';
 import { bundleRecommendedContent } from './SearchPanel/recommendedContentConfig';
+import { hasBundleScope } from './bundleScope';
 
 // Knowledgebase article interface
 interface KnowledgebaseArticle {
@@ -83,7 +84,6 @@ const KBPanel = ({
   const chrome = useChrome();
 
   const [searchText, setSearchText] = useState('');
-  const [activeToggle, setActiveToggle] = useState<string>('all');
 
   // Pagination state
   const [page, setPage] = useState(1);
@@ -104,10 +104,10 @@ const KBPanel = ({
     )?.title || bundleId;
 
   // Check if we're on the home page
-  const isHomePage =
-    !displayBundleName ||
-    displayBundleName.toLowerCase() === 'home' ||
-    displayBundleName.toLowerCase() === 'landing';
+  const isHomePage = !hasBundleScope(bundleId, availableBundles);
+  const [activeToggle, setActiveToggle] = useState<string>(
+    isHomePage ? 'all' : 'bundle'
+  );
 
   // Get all KB articles from the recommended content config or use mock articles
   const allArticles = useMemo(

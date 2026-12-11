@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import {
   Content,
   DataList,
@@ -46,6 +46,12 @@ interface SearchResultsProps {
   bundleId?: string;
   bundleTitle?: string;
   isHomePage?: boolean;
+  activeToggle: string;
+  onToggleChange: (
+    event: React.MouseEvent | React.KeyboardEvent | MouseEvent,
+    isSelected: boolean,
+    value: string
+  ) => void;
 }
 
 const SearchResults: React.FC<SearchResultsProps> = ({
@@ -59,10 +65,12 @@ const SearchResults: React.FC<SearchResultsProps> = ({
   onBookmarkToggle,
   onFavoriteToggle,
   bundleId,
+  bundleTitle,
   isHomePage,
+  activeToggle,
+  onToggleChange,
 }) => {
   const intl = useIntl();
-  const [activeToggle, setActiveToggle] = useState<string>('all');
 
   // Bundle filtered and paginated search results
   const bundleFilteredResults = useMemo(() => {
@@ -89,20 +97,11 @@ const SearchResults: React.FC<SearchResultsProps> = ({
     return bundleFilteredResults.slice(startIndex, endIndex);
   }, [bundleFilteredResults, page, perPage]);
 
-  const handleToggleChange = (
-    event: React.MouseEvent | React.KeyboardEvent | MouseEvent,
-    isSelected: boolean,
-    value: string
-  ) => {
-    if (isSelected) {
-      setActiveToggle(value);
-      // Reset to page 1 when toggle changes
-      onSetPage(event, 1);
-    }
-  };
-
   const displayBundleName = bundleId
-    ? getBundleDisplayName(bundleId, { allowFallback: true })
+    ? getBundleDisplayName(bundleId, {
+        allowFallback: true,
+        fallbackTitle: bundleTitle,
+      })
     : '';
 
   if (!searchText) {
@@ -135,7 +134,7 @@ const SearchResults: React.FC<SearchResultsProps> = ({
                   buttonId="search-all-toggle"
                   isSelected={activeToggle === 'all'}
                   onChange={(event, isSelected) =>
-                    handleToggleChange(event, isSelected, 'all')
+                    onToggleChange(event, isSelected, 'all')
                   }
                   data-ouia-component-id="help-panel-search-scope-toggle-all"
                 />
@@ -144,7 +143,7 @@ const SearchResults: React.FC<SearchResultsProps> = ({
                   buttonId="search-bundle-toggle"
                   isSelected={activeToggle === 'bundle'}
                   onChange={(event, isSelected) =>
-                    handleToggleChange(event, isSelected, 'bundle')
+                    onToggleChange(event, isSelected, 'bundle')
                   }
                   data-ouia-component-id="help-panel-search-scope-toggle-bundle"
                 />

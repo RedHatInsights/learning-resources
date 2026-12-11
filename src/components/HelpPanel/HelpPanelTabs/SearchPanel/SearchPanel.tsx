@@ -30,6 +30,7 @@ import {
 import SearchResultItem, { SearchResult } from './SearchResultItem';
 import SearchForm from './SearchForm';
 import SearchResults from './SearchResults';
+import { hasBundleScope } from '../bundleScope';
 import {
   RECOMMENDED_CONTENT_LIMIT,
   RecommendedItem,
@@ -86,17 +87,7 @@ const SearchPanel = ({
     availableBundles.find(
       (b: { id: string; title: string }) => b.id === bundleId
     )?.title || bundleId;
-  const isKnownBundle =
-    bundleId &&
-    (availableBundles.some(
-      (b: { id: string; title: string }) => b.id === bundleId
-    ) ||
-      bundleRecommendedContent[bundleId]);
-  const isHomePage =
-    !displayBundleName ||
-    displayBundleName.toLowerCase() === 'home' ||
-    displayBundleName.toLowerCase() === 'landing' ||
-    !isKnownBundle;
+  const isHomePage = !hasBundleScope(bundleId, availableBundles);
 
   // Search state
   const [searchText, setSearchText] = useState('');
@@ -228,6 +219,7 @@ const SearchPanel = ({
         return {
           name: bundleInfo.frontendName,
           services,
+          bundleTags: bundleInfo.bundleLabels,
           url: bundleInfo.url,
         };
       });
@@ -286,6 +278,7 @@ const SearchPanel = ({
         type: 'api',
         url: apiDoc.url,
         tags: apiDoc.services,
+        bundleTags: apiDoc.bundleTags,
       }));
       const filteredApiResults = apiDocResults
         .filter((r) => matchesQuery(r, query))
@@ -570,6 +563,7 @@ const SearchPanel = ({
   ) => {
     if (isSelected) {
       setActiveToggle(value);
+      setPage(1);
     }
   };
 
@@ -838,6 +832,8 @@ const SearchPanel = ({
             bundleId={bundleId}
             bundleTitle={displayBundleName}
             isHomePage={isHomePage}
+            activeToggle={activeToggle}
+            onToggleChange={handleToggleChange}
           />
         </StackItem>
       )}

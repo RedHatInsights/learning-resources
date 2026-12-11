@@ -65,6 +65,47 @@ describe('APIPanel', () => {
     jest.clearAllMocks();
   });
 
+  it('defaults to the current product and keeps All during search', async () => {
+    mockFetchBundleInfo.mockResolvedValue([
+      {
+        bundleLabels: ['insights'],
+        frontendName: 'advisor',
+        url: 'https://console.redhat.com/api/advisor/v1/openapi.json',
+      },
+      {
+        bundleLabels: ['ansible'],
+        frontendName: 'automation',
+        url: 'https://console.redhat.com/api/automation/v1/openapi.json',
+      },
+    ]);
+    mockFetchBundles.mockResolvedValue([
+      { id: 'insights', title: 'RHEL', navItems: [] },
+      { id: 'ansible', title: 'Ansible', navItems: [] },
+    ]);
+    render(
+      <IntlProvider locale="en">
+        <APIPanel setNewActionTitle={mockSetNewActionTitle} />
+      </IntlProvider>
+    );
+    await waitFor(() =>
+      expect(screen.getByText('Advisor v1')).toBeInTheDocument()
+    );
+    expect(screen.getByRole('button', { name: 'RHEL' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    expect(screen.queryByText('Automation v1')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'All' }));
+    expect(screen.getByText('Automation v1')).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('textbox'), {
+      target: { value: 'advisor' },
+    });
+    expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+  });
+
   it('renders without crashing', async () => {
     mockFetchBundleInfo.mockResolvedValue([]);
     mockFetchBundles.mockResolvedValue([]);
@@ -214,6 +255,7 @@ describe('APIPanel', () => {
         <APIPanel setNewActionTitle={mockSetNewActionTitle} />
       </IntlProvider>
     );
+    fireEvent.click(screen.getByRole('button', { name: 'All' }));
     await waitFor(() =>
       expect(screen.getAllByText('Inventory v1')).toHaveLength(2)
     );
@@ -237,6 +279,7 @@ describe('APIPanel', () => {
         <APIPanel setNewActionTitle={mockSetNewActionTitle} />
       </IntlProvider>
     );
+    fireEvent.click(screen.getByRole('button', { name: 'All' }));
     const links = await screen.findAllByRole('link', { name: 'Provisioning' });
     expect(links).toHaveLength(2);
     expect(links[0]).toHaveAttribute(
@@ -267,6 +310,7 @@ describe('APIPanel', () => {
         <APIPanel setNewActionTitle={mockSetNewActionTitle} />
       </IntlProvider>
     );
+    fireEvent.click(screen.getByRole('button', { name: 'All' }));
 
     await waitFor(() => {
       expect(screen.getByText('RBAC v1')).toBeInTheDocument();
@@ -424,6 +468,7 @@ describe('APIPanel search', () => {
         <APIPanel setNewActionTitle={mockSetNewActionTitle} />
       </IntlProvider>
     );
+    fireEvent.click(screen.getByRole('button', { name: 'All' }));
     const inventoryLink = await screen.findByRole('link', {
       name: 'Inventory v1',
     });
@@ -581,6 +626,7 @@ describe('APIPanel search', () => {
         <APIPanel setNewActionTitle={mockSetNewActionTitle} />
       </IntlProvider>
     );
+    fireEvent.click(screen.getByRole('button', { name: 'All' }));
 
     await waitFor(() => {
       expect(screen.getByText(/API Documentation \(3\)/i)).toBeInTheDocument();
