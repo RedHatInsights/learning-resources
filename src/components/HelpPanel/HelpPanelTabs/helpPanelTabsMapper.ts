@@ -20,6 +20,8 @@ export enum TabType {
 
 export type SubTabProps = {
   setNewActionTitle: (title: string) => void;
+  /** Closes the Help panel; forwarded to panels that own a dismiss action. */
+  toggleDrawer?: () => void;
 };
 
 /** Placeholder for quickstart tabs; content is rendered by HelpPanelCustomTabs, not the mapper. */
