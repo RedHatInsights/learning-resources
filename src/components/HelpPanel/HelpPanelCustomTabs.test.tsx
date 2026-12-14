@@ -147,25 +147,32 @@ describe('HelpPanelCustomTabs single-tier structure', () => {
     expect(tabs).toBeInTheDocument();
   });
 
-  it('shows all main tabs: Search, Learn, APIs, Support, Feedback, Virtual Assistant', () => {
+  it('shows all main tabs with Virtual Assistant first when enabled', () => {
     renderWithIntl(<HelpPanelCustomTabs />);
 
     // Check for all expected tabs
+    const allTabs = screen.getAllByRole('tab');
+    expect(allTabs).toHaveLength(6);
+
+    expect(
+      screen.getByRole('tab', { name: /virtual assistant/i })
+    ).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: /search/i })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: /learn/i })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: /apis/i })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: /support/i })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: /feedback/i })).toBeInTheDocument();
+
+    // Virtual Assistant should be the first tab
+    expect(allTabs[0]).toHaveAttribute('aria-label', 'Virtual Assistant');
+
+    // Virtual Assistant should be the default active tab
     expect(
       screen.getByRole('tab', { name: /virtual assistant/i })
-    ).toBeInTheDocument();
-
-    // Search should be the default active tab when search flag is enabled
-    const searchTab = screen.getByRole('tab', { name: /search/i });
-    expect(searchTab).toHaveAttribute('aria-selected', 'true');
+    ).toHaveAttribute('aria-selected', 'true');
   });
 
-  it('hides Virtual Assistant tab when chatbot feature flag is disabled', () => {
+  it('hides Virtual Assistant tab and defaults to Search when chatbot flag is disabled', () => {
     // Override the mock to return false for VA flag
     mockUseFlag.mockImplementation((flagName: string) => {
       if (flagName === 'platform.chrome.help-panel_chatbot') return false;
@@ -181,6 +188,10 @@ describe('HelpPanelCustomTabs single-tier structure', () => {
     // Should still have other tabs
     expect(screen.getByRole('tab', { name: /search/i })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: /learn/i })).toBeInTheDocument();
+
+    // Search should be the default active tab when VA is disabled
+    const searchTab = screen.getByRole('tab', { name: /search/i });
+    expect(searchTab).toHaveAttribute('aria-selected', 'true');
   });
 
   it('hides Virtual Assistant tab when VA environment flag is disabled', () => {
@@ -216,7 +227,34 @@ describe('HelpPanelCustomTabs single-tier structure', () => {
     const searchTab = screen.queryByRole('tab', { name: /search/i });
     expect(searchTab).not.toBeInTheDocument();
 
-    // Learn should become the default active tab when Search is disabled
+    // VA should be the default active tab (VA is enabled, Search hidden)
+    expect(
+      screen.getByRole('tab', { name: /virtual assistant/i })
+    ).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('defaults to Learn when both Search and VA are disabled', () => {
+    mockUseFlag.mockImplementation((flagName: string) => {
+      if (flagName === 'platform.chrome.help-panel_chatbot') return false;
+      if (flagName === 'platform.va.environment.enabled') return false;
+      return true;
+    });
+    mockUseFlags.mockReturnValue([
+      { name: 'platform.chrome.help-panel_search', enabled: false },
+      { name: 'platform.chrome.help-panel_knowledge-base', enabled: true },
+      { name: 'platform.chrome.help-panel_chatbot', enabled: false },
+    ]);
+
+    renderWithIntl(<HelpPanelCustomTabs />);
+
+    // No VA, no Search → Learn is first remaining tab and default
+    expect(
+      screen.queryByRole('tab', { name: /virtual assistant/i })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('tab', { name: /search/i })
+    ).not.toBeInTheDocument();
+
     const learnTab = screen.getByRole('tab', { name: /learn/i });
     expect(learnTab).toHaveAttribute('aria-selected', 'true');
   });
@@ -340,5 +378,83 @@ describe('HelpPanelCustomTabs ref API (openTabWithContent)', () => {
     );
 
     consoleWarnSpy.mockRestore();
+  });
+
+  it('explicit tab request overrides VA default', async () => {
+    const ref = createRef<HelpPanelCustomTabsRef>();
+
+    renderWithIntl(<HelpPanelCustomTabs ref={ref} />);
+
+    // VA should be the default active tab
+    expect(
+      screen.getByRole('tab', { name: /virtual assistant/i })
+    ).toHaveAttribute('aria-selected', 'true');
+
+    // Explicit request for Learn tab (e.g., opening a quickstart)
+    ref.current?.openTabWithContent({
+      id: 'qs-tab',
+      title: 'Quick Start',
+      tabType: TabType.learn,
+      content: <div>Quickstart</div>,
+    });
+
+    await waitFor(() => {
+      expect(screen.getByRole('tab', { name: /learn/i })).toHaveAttribute(
+        'aria-selected',
+        'true'
+      );
+    });
+  });
+});
+
+describe('HelpPanelCustomTabs reopen behavior', () => {
+  beforeEach(() => {
+    mockUseFlag.mockImplementation(() => true);
+    mockUseFlags.mockReturnValue([
+      { name: 'platform.chrome.help-panel_search', enabled: true },
+      { name: 'platform.chrome.help-panel_knowledge-base', enabled: true },
+      { name: 'platform.chrome.help-panel_chatbot', enabled: true },
+    ]);
+  });
+
+  it('defaults to Astro after closing on another tab and reopening', () => {
+    // First render — simulates initial open
+    const { unmount } = renderWithIntl(<HelpPanelCustomTabs />);
+
+    // Switch to Learn tab
+    fireEvent.click(screen.getByRole('tab', { name: /learn/i }));
+    expect(screen.getByRole('tab', { name: /learn/i })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
+
+    // Close the panel (unmount simulates drawer close)
+    unmount();
+
+    // Reopen — fresh mount should default to VA again
+    renderWithIntl(<HelpPanelCustomTabs />);
+    expect(
+      screen.getByRole('tab', { name: /virtual assistant/i })
+    ).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('defaults to Search after reopen when VA is disabled', () => {
+    mockUseFlag.mockImplementation((flagName: string) => {
+      if (flagName === 'platform.chrome.help-panel_chatbot') return false;
+      return true;
+    });
+
+    const { unmount } = renderWithIntl(<HelpPanelCustomTabs />);
+
+    // Switch to Learn
+    fireEvent.click(screen.getByRole('tab', { name: /learn/i }));
+    unmount();
+
+    // Reopen — no VA, falls back to Search
+    renderWithIntl(<HelpPanelCustomTabs />);
+    expect(screen.getByRole('tab', { name: /search/i })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
   });
 });

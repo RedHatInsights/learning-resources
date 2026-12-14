@@ -33,9 +33,21 @@ export type HelpPanelCustomTabsRef = {
   openTabWithContent: (content: HelpPanelTabContent) => void;
 };
 
-// Define all main tabs in display order: Search, Learn, APIs, Support, Feedback, Chatbot
+// Define all main tabs in display order.
+// When Astro (VA) is enabled it appears first; the remaining tabs keep their relative order.
 const createMainTabs = (showVA: boolean): TabDefinition[] => {
-  const tabs: TabDefinition[] = [
+  const tabs: TabDefinition[] = [];
+
+  // Astro first when both feature flags are on
+  if (showVA) {
+    tabs.push({
+      id: 'virtual-assistant',
+      title: <AiChatbotIcon />,
+      tabType: TabType.va,
+    });
+  }
+
+  tabs.push(
     {
       id: 'search',
       title: 'Search',
@@ -62,17 +74,8 @@ const createMainTabs = (showVA: boolean): TabDefinition[] => {
       id: 'feedback',
       title: 'Feedback',
       tabType: TabType.feedback,
-    },
-  ];
-
-  // Add chatbot as the last tab if enabled
-  if (showVA) {
-    tabs.push({
-      id: 'virtual-assistant',
-      title: <AiChatbotIcon />,
-      tabType: TabType.va,
-    });
-  }
+    }
+  );
 
   return tabs;
 };
@@ -108,9 +111,13 @@ const HelpPanelCustomTabs = React.forwardRef<HelpPanelCustomTabsRef, TabsProps>(
       [allTabs, flags]
     );
 
-    // Default to first available tab (Search if enabled, otherwise Learn)
+    // Default to Astro (VA) when enabled, otherwise Search, otherwise first tab
     const defaultTab = useMemo(() => {
-      return tabs.find((t) => t.tabType === TabType.search) ?? tabs[0];
+      return (
+        tabs.find((t) => t.tabType === TabType.va) ??
+        tabs.find((t) => t.tabType === TabType.search) ??
+        tabs[0]
+      );
     }, [tabs]);
 
     const [activeTabId, setActiveTabId] = useState<string>(

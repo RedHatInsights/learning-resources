@@ -124,8 +124,10 @@ describe('HelpPanel', () => {
     );
 
     cy.contains('Help').should('be.visible');
-    // Should default to Search tab when search flag is enabled
-    cy.get('[data-ouia-component-id="help-panel-tab-search"]').should('be.visible');
+    // With both Astro flags enabled, VA tab is selected by default
+    cy.get('[data-ouia-component-id="help-panel-tab-virtual-assistant"]').should('have.attr', 'aria-selected', 'true');
+    // Switch to Search tab and verify its content
+    cy.get('[data-ouia-component-id="help-panel-tab-search"]').click();
     cy.contains(getMessageText('searchPanelRecentSearch'), { timeout: 10000 }).should('be.visible');
   })
 
