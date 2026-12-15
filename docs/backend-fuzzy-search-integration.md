@@ -28,21 +28,21 @@ The quickstarts service supports optional fuzzy search via [PR #436](https://git
 
 In this app:
 
-- **Search panel** ([`SearchPanel.tsx`](src/components/HelpPanel/HelpPanelTabs/SearchPanel/SearchPanel.tsx)): Previously fetched all quickstarts via `fetchAllData(getUser, {})` and ran **Fuse.js** over quickstarts + services + API docs. Fuse.js has been removed and replaced by the backend fuzzy search: the search path now calls `fetchAllData(getUser, { 'display-name': query.trim(), fuzzy: true })` for quickstarts and filters services and API docs client-side.
-- **Learn panel** ([`LearnPanel.tsx`](src/components/HelpPanel/HelpPanelTabs/LearnPanel.tsx)): No free-text search today (only bundle, content type, bookmarks). No change unless we add a "search by name" input later.
-- **Catalog** ([`GlobalLearningResourcesPage`](src/components/GlobalLearningResourcesPage/GlobalLearningResourcesPage.tsx), filters): Uses `loaderOptions['display-name']` when the user types in "Find by name". Pass `fuzzy: true` when a display-name filter is present so catalog search is typo-tolerant.
+- **Search panel** ([`SearchPanel.tsx`](https://github.com/RedHatInsights/learning-resources/blob/master/src/components/HelpPanel/HelpPanelTabs/SearchPanel/SearchPanel.tsx)): Previously fetched all quickstarts via `fetchAllData(getUser, {})` and ran **Fuse.js** over quickstarts + services + API docs. Fuse.js has been removed and replaced by the backend fuzzy search: the search path now calls `fetchAllData(getUser, { 'display-name': query.trim(), fuzzy: true })` for quickstarts and filters services and API docs client-side.
+- **Learn panel** ([`LearnPanel.tsx`](https://github.com/RedHatInsights/learning-resources/blob/master/src/components/HelpPanel/HelpPanelTabs/LearnPanel.tsx)): No free-text search today (only bundle, content type, bookmarks). No change unless we add a "search by name" input later.
+- **Catalog** ([`GlobalLearningResourcesPage`](https://github.com/RedHatInsights/learning-resources/blob/master/src/components/GlobalLearningResourcesPage/GlobalLearningResourcesPage.tsx), filters): Uses `loaderOptions['display-name']` when the user types in "Find by name". Pass `fuzzy: true` when a display-name filter is present so catalog search is typo-tolerant.
 
 ---
 
 ## 1. API layer: add `fuzzy` support
 
-**File:** [`src/utils/fetchQuickstarts.ts`](src/utils/fetchQuickstarts.ts)
+**File:** [`src/utils/fetchQuickstarts.ts`](https://github.com/RedHatInsights/learning-resources/blob/master/src/utils/fetchQuickstarts.ts)
 
 - Add **`fuzzy?: boolean`** to `FetchQuickstartsOptions`.
 - In the `axios.get` params, when `fuzzy === true` and there is a non-empty `display-name`, pass **`fuzzy: true`** in the request (query param name from the API is `fuzzy`).
 - Keep existing behavior when `fuzzy` is omitted or `false`.
 
-**File:** [`src/utils/fetchAllData.ts`](src/utils/fetchAllData.ts)
+**File:** [`src/utils/fetchAllData.ts`](https://github.com/RedHatInsights/learning-resources/blob/master/src/utils/fetchAllData.ts)
 
 - No signature change; it already forwards `FetchQuickstartsOptions` to `fetchQuickstarts`.
 
@@ -50,7 +50,7 @@ In this app:
 
 ## 2. Search panel: use backend fuzzy for quickstarts
 
-**File:** [`src/components/HelpPanel/HelpPanelTabs/SearchPanel/SearchPanel.tsx`](src/components/HelpPanel/HelpPanelTabs/SearchPanel/SearchPanel.tsx)
+**File:** [`src/components/HelpPanel/HelpPanelTabs/SearchPanel/SearchPanel.tsx`](https://github.com/RedHatInsights/learning-resources/blob/master/src/components/HelpPanel/HelpPanelTabs/SearchPanel/SearchPanel.tsx)
 
 - **`performSearch(query)`:** Call `fetchAllData(chrome.auth.getUser, { 'display-name': query.trim(), fuzzy: true })` for quickstarts; fetch bundles and bundleInfo for services and API docs. Build quickstart SearchResults from returned quickstarts. Filter services and API docs client-side by query. Combine: quickstarts first (backend order), then filtered services, then filtered API docs.
 - **No Fuse.js:** Fuse.js is not used. Services and API docs are filtered with simple substring (case-insensitive) matching; there is no global Fuse index and no `fuse.js` dependency in the codebase.
@@ -59,7 +59,7 @@ In this app:
 
 ## 3. Catalog: enable fuzzy when "Find by name" is used
 
-**Files:** [`GlobalLearningResourcesFilters.tsx`](src/components/GlobalLearningResourcesPage/GlobalLearningResourcesFilters.tsx), [`GlobalLearningResourcesFiltersMobile.tsx`](src/components/GlobalLearningResourcesPage/GlobalLearningResourcesFiltersMobile.tsx)
+**Files:** [`GlobalLearningResourcesFilters.tsx`](https://github.com/RedHatInsights/learning-resources/blob/master/src/components/GlobalLearningResourcesPage/GlobalLearningResourcesFilters.tsx), [`GlobalLearningResourcesFiltersMobile.tsx`](https://github.com/RedHatInsights/learning-resources/blob/master/src/components/GlobalLearningResourcesPage/GlobalLearningResourcesFiltersMobile.tsx)
 
 - When updating `loaderOptions` for the display-name input, set **`fuzzy: true`** whenever **`'display-name'`** is non-empty.
 
