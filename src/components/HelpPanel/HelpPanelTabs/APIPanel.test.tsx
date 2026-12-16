@@ -52,6 +52,7 @@ jest.mock('@redhat-cloud-services/frontend-components/useChrome', () => ({
       { id: 'subscriptions', title: 'Subscription Services' },
     ],
     chromeHistory: { push: jest.fn(), replace: jest.fn() },
+    drawerActions: { setDrawerPanelContent: jest.fn() },
     getEnvironment: () => 'prod',
   }),
 }));
@@ -233,19 +234,19 @@ describe('APIPanel', () => {
       screen.getByRole('link', { name: 'Notifications v1' })
     ).toHaveAttribute(
       'href',
-      'https://console.redhat.com/docs/api/notifications/v1'
+      '/docs/api/notifications/v1'
     );
     expect(
       screen.getByRole('link', { name: 'Notifications v2' })
     ).toHaveAttribute(
       'href',
-      'https://console.redhat.com/docs/api/notifications/v2'
+      '/docs/api/notifications/v2'
     );
     expect(
       screen.getByRole('link', { name: 'Lightwell v0.1' })
     ).toHaveAttribute(
       'href',
-      'https://console.redhat.com/docs/api/lightwell/v0.1'
+      '/docs/api/lightwell/v0.1'
     );
     expect(screen.getByText(/API Documentation \(3\)/i)).toBeInTheDocument();
   });
@@ -325,7 +326,7 @@ describe('APIPanel', () => {
     expect(links).toHaveLength(2);
     expect(links[0]).toHaveAttribute(
       'href',
-      'https://console.redhat.com/docs/api'
+      '/docs/api'
     );
     const row = links[0].closest('li') as HTMLElement;
     expect(within(row).getByText('RHEL')).toBeInTheDocument();
@@ -517,11 +518,11 @@ describe('APIPanel search', () => {
     const complianceLink = screen.getByRole('link', { name: 'Compliance v1' });
     expect(inventoryLink).toHaveAttribute(
       'href',
-      'https://console.redhat.com/docs/api/inventory/v1'
+      '/docs/api/inventory/v1'
     );
     expect(complianceLink).toHaveAttribute(
       'href',
-      'https://console.redhat.com/docs/api/compliance/v1'
+      '/docs/api/compliance/v1'
     );
     const inventoryRow = inventoryLink.closest('li') as HTMLElement;
     const complianceRow = complianceLink.closest('li') as HTMLElement;
